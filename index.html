@@ -4,182 +4,348 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Buscador de leis</title>
-<meta name="claude:search" content="Buscador da legislação brasileira com ajuda de IA. A pessoa digita um tema jurídico, como revelia, e vê um resumo e a lista das leis, artigos, súmulas e decretos que tratam dele. Visual minimalista em branco e preto, com texto de lei em serifa e o termo pesquisado grifado em amarelo claro.">
+<meta name="claude:search" content="Assistente de pesquisa jurídica com IA em tema escuro. A pessoa pergunta sobre um tema, como revelia, e recebe uma resposta com citações numeradas, os artigos de lei, as súmulas e julgados do STF, STJ e TJSC. Uma coluna fixa mostra os informativos dos tribunais. Parece um chat de IA jurídica, no estilo de ferramentas como o Jus IA.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;
---bg:light-dark(#ffffff,#111111);
---ink:light-dark(#111111,#ededed);
---soft:light-dark(#6b6b6b,#9a9a9a);
---line:light-dark(#ececec,#262626);
---mark:light-dark(#fff1a6,#4d4215);
---mark-ink:inherit}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;
+--bg:#0b0c0f;--panel:#111216;--raise:#17191f;--hover:#1d2027;
+--line:#23262e;--line2:#2e323c;
+--ink:#ecebf1;--soft:#9b9eab;--faint:#6d707c;
+--acc:#a3b0ff;--acc-bg:rgb(163 176 255/.12);--acc-ink:#0b0c0f;
+--hl:rgb(163 176 255/.2);
+--stf:#e8a0a8;--stj:#9fc7ff;--tjsc:#b9a6ff}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
-.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
-.wrap{max-width:1120px;margin:0 auto}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 Manrope,system-ui,sans-serif;overflow:hidden}
 a{color:inherit}
-mark{background:var(--mark);color:inherit;padding:0 .1em}
-button{font:inherit;color:inherit;cursor:pointer}
-button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+button,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:6px}
+mark{background:var(--hl);color:var(--ink);border-radius:3px;padding:0 .15em}
+.serif{font-family:"Source Serif 4",Georgia,serif}
+svg{flex:none}
 
-/* topo */
-header.band{padding-bottom:0}
-.brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px;margin-bottom:clamp(28px,6vw,72px)}
-.brand svg{flex:none}
-h1{font:400 clamp(32px,4.4vw,46px)/1.05 "Source Serif 4",Georgia,serif;margin:0 0 24px;letter-spacing:-.01em}
-form{display:flex;align-items:center;gap:12px;border-bottom:2px solid var(--ink);max-width:760px}
-form input{flex:1;border:0;outline:0;font:400 clamp(20px,2.4vw,26px) Inter,sans-serif;padding:10px 0;color:var(--ink);background:transparent}
-form input:focus-visible{outline:0}
-form button{border:0;background:var(--ink);color:var(--bg);border-radius:999px;width:44px;height:44px;display:grid;place-items:center;flex:none}
-.sug{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:14px;font-size:14px;color:var(--soft)}
-.sug button{background:none;border:0;padding:8px 0;color:var(--soft);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
-.sug button:hover{color:var(--ink)}
-.sug span{padding:8px 0}
+.app{display:grid;grid-template-columns:252px minmax(0,1fr) 340px;height:100%}
 
-/* filtros */
-.bar{padding-top:32px;padding-bottom:0}
-.tabs{display:flex;flex-wrap:wrap;align-items:center;gap:0 24px;border-bottom:1px solid var(--line)}
-.tabs b{font-weight:400;color:var(--soft);font-size:14px;margin-right:auto;padding:12px 0}
-.f{border:0;background:none;padding:12px 0;min-height:44px;font-size:14px;color:var(--soft);border-bottom:2px solid transparent;margin-bottom:-1px}
-.f[aria-pressed=true]{color:var(--ink);border-color:var(--ink);font-weight:500}
-.f small{margin-left:4px;font-size:13px}
-@media(max-width:700px){.tabs{flex-wrap:nowrap;overflow-x:auto;gap:0 18px}.tabs b{display:none}.f{flex:none;white-space:nowrap}}
+/* barra lateral */
+.side{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:18px 14px;gap:18px;overflow-y:auto}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px;padding:4px 6px}
+.logo i{width:30px;height:30px;border-radius:9px;background:var(--acc);color:var(--acc-ink);display:grid;place-items:center}
+.new{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line2);background:var(--raise);font-weight:600}
+.new:hover{background:var(--hover)}
+.new kbd{margin-left:auto;font:12px Manrope,sans-serif;color:var(--faint)}
+.side h6{margin:0 0 6px;padding:0 8px;font-size:12px;font-weight:600;color:var(--faint)}
+.side nav a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;text-decoration:none;color:var(--soft);font-size:14px}
+.side nav a:hover{background:var(--hover);color:var(--ink)}
+.side nav a.on{background:var(--acc-bg);color:var(--ink)}
+.side nav a span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.me{margin-top:auto;display:flex;align-items:center;gap:10px;padding:10px;border-top:1px solid var(--line);font-size:14px}
+.me b{width:32px;height:32px;border-radius:50%;background:var(--line2);display:grid;place-items:center;font-size:13px}
+.me small{display:block;color:var(--faint);font-size:12px}
 
-/* resultado */
-.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:clamp(24px,5vw,72px);align-items:start}
-@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
-aside{position:sticky;top:24px}
-@media(max-width:860px){aside{position:static}}
-.ai .tag{font-size:13px;color:var(--soft);margin-bottom:6px}
-.ai h2{font:400 28px/1.15 "Source Serif 4",Georgia,serif;margin:0 0 12px}
-.ai p{margin:0 0 14px}
-.ai ul{margin:0 0 18px;padding:0;list-style:none}
-.ai li{padding:8px 0;border-top:1px solid var(--line);font-size:15px}
-.note{font-size:13px;color:var(--soft);margin:0}
-.map{margin:0 0 18px}
-.map div{display:grid;grid-template-columns:9em minmax(0,1fr) 1.5em;align-items:center;gap:10px;font-size:13px;color:var(--soft);margin-bottom:6px}
-.map i{display:block;height:4px;background:var(--ink)}
-.map em{font-style:normal;text-align:end}
+/* centro */
+.main{display:flex;flex-direction:column;height:100%;overflow:hidden}
+.top{display:flex;align-items:center;gap:12px;padding:14px clamp(16px,3vw,32px);border-bottom:1px solid var(--line)}
+.top h1{margin:0;font-size:15px;font-weight:600}
+.top .crumb{color:var(--faint);font-size:14px}
+.top .sp{flex:1}
+.ghost{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--line2);background:none;color:var(--soft);font-size:13px;font-weight:600}
+.ghost:hover{color:var(--ink);background:var(--hover)}
+.menu{display:none}
+.scroll{flex:1;overflow-y:auto;scroll-behavior:smooth}
+.col{max-width:780px;margin:0 auto;padding:28px clamp(16px,3vw,32px) 40px}
 
-.group h3{font:500 13px Inter,sans-serif;color:var(--soft);margin:0 0 2px}
-.group>p{display:none}
-.group+.group{margin-top:40px}
-article{border-top:1px solid var(--line);padding:20px 0 22px}
-article header{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin-bottom:8px}
-article h4{margin:0;font:600 17px/1.3 Inter,sans-serif}
-.kind,.src{font-size:13px;color:var(--soft)}
-.law{font-family:"Source Serif 4",Georgia,serif;font-size:18px;line-height:1.6;margin:0 0 10px;max-width:66ch}
+.q{display:flex;justify-content:flex-end;margin-bottom:22px}
+.q p{margin:0;background:var(--raise);border:1px solid var(--line);padding:10px 16px;border-radius:16px 16px 4px 16px;max-width:80%}
+
+.ans{display:grid;grid-template-columns:34px minmax(0,1fr);gap:14px}
+.av{width:34px;height:34px;border-radius:10px;background:var(--acc);color:var(--acc-ink);display:grid;place-items:center}
+.ans h2{margin:2px 0 10px;font:500 30px/1.15 "Source Serif 4",Georgia,serif;letter-spacing:-.01em}
+.ans p{margin:0 0 14px;font-size:16px;line-height:1.7}
+.cite{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;margin:0 2px;border-radius:6px;border:0;background:var(--acc-bg);color:var(--acc);font-size:12px;font-weight:700;vertical-align:2px}
+.cite:hover{background:var(--acc);color:var(--acc-ink)}
+.keys{list-style:none;padding:0;margin:4px 0 18px;display:grid;gap:8px}
+.keys li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;font-size:15px}
+.keys svg{margin-top:4px;color:var(--acc)}
+.tools{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:26px}
+.tools button{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 10px;border-radius:9px;border:0;background:none;color:var(--faint);font-size:13px;font-weight:600}
+.tools button:hover{background:var(--hover);color:var(--ink)}
+
+.lbl{font-size:13px;font-weight:600;color:var(--soft);margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.lbl em{font-style:normal;color:var(--faint);font-weight:500}
+.src{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;margin-bottom:28px;scroll-snap-type:x mandatory}
+.src a{flex:none;width:190px;scroll-snap-align:start;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-decoration:none;font-size:13px;line-height:1.4}
+.src a:hover{border-color:var(--line2);background:var(--raise)}
+.src a b{display:flex;align-items:center;gap:6px;font-weight:600;margin-bottom:4px}
+.src a span{color:var(--faint)}
+.n{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:5px;background:var(--acc-bg);color:var(--acc);font-size:11px;font-weight:700}
+
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px;overflow-x:auto}
+.tab{flex:none;border:0;background:none;padding:10px 12px;min-height:44px;color:var(--soft);font-weight:600;font-size:14px;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tab[aria-selected=true]{color:var(--ink);border-color:var(--acc)}
+.tab small{margin-left:6px;font-size:12px;color:var(--faint)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.chip{border:1px solid var(--line2);background:none;border-radius:999px;padding:0 12px;min-height:34px;font-size:13px;font-weight:600;color:var(--soft)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:12px}
+.card:target{border-color:var(--acc)}
+.ch{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-bottom:10px}
+.ch h3{margin:0;font-size:15px;font-weight:700}
+.ch .meta{color:var(--faint);font-size:13px}
+.ch .sp{flex:1}
+.badge{font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px;background:var(--raise);color:var(--soft);border:1px solid var(--line2)}
+.court{font-size:11px;font-weight:800;padding:3px 8px;border-radius:6px;color:var(--bg)}
+.court.STF{background:var(--stf)}.court.STJ{background:var(--stj)}.court.TJSC{background:var(--tjsc)}
+.ill{font-size:12px;color:var(--faint);font-style:italic}
+.law{font:400 17px/1.65 "Source Serif 4",Georgia,serif;color:#dcdbe3;margin:0 0 10px}
 .law p{margin:0 0 6px}
 .law .inc{padding-left:1.4em}
-.why{font-size:14px;color:var(--soft);margin:0 0 8px;max-width:66ch}
-.acts{display:flex;flex-wrap:wrap;gap:0 20px}
-.acts a,.acts button{display:inline-flex;align-items:center;min-height:40px;padding:0;border:0;background:none;color:var(--ink);font-size:14px;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
-.acts a:hover,.acts button:hover{text-decoration-color:var(--ink)}
-.sample{font-size:13px;color:var(--soft);margin:0 0 20px}
-footer.band{color:var(--soft);font-size:13px}
-footer .wrap{border-top:1px solid var(--line);padding-top:20px}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
+.why{display:flex;gap:8px;font-size:13px;color:var(--soft);background:var(--raise);border-radius:10px;padding:8px 10px;margin:0 0 10px}
+.why svg{color:var(--acc);margin-top:3px}
+.acts{display:flex;flex-wrap:wrap;gap:4px}
+.acts a,.acts button{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 10px;border-radius:9px;border:0;background:none;color:var(--soft);font-size:13px;font-weight:600;text-decoration:none}
+.acts a:hover,.acts button:hover{background:var(--hover);color:var(--ink)}
+
+/* caixa de pergunta */
+.composer{padding:12px clamp(16px,3vw,32px) 16px;border-top:1px solid var(--line);background:var(--bg)}
+.box{max-width:780px;margin:0 auto;background:var(--raise);border:1px solid var(--line2);border-radius:18px;padding:10px 10px 10px 16px}
+.box:focus-within{border-color:var(--acc)}
+.box textarea{width:100%;border:0;outline:0;resize:none;background:none;font-size:16px;line-height:1.5;padding:6px 0;min-height:30px;max-height:160px}
+.brow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.tog{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 10px;border-radius:999px;border:1px solid var(--line2);background:none;color:var(--faint);font-size:13px;font-weight:600}
+.tog[aria-pressed=true]{color:var(--acc);border-color:rgb(163 176 255/.45);background:var(--acc-bg)}
+.brow select{min-height:34px;border-radius:999px;border:1px solid var(--line2);background:var(--raise);color:var(--soft);font-size:13px;font-weight:600;padding:0 10px}
+.send{margin-left:auto;width:40px;height:40px;border-radius:12px;border:0;background:var(--acc);color:var(--acc-ink);display:grid;place-items:center}
+.disc{max-width:780px;margin:8px auto 0;text-align:center;font-size:12px;color:var(--faint)}
+
+/* informativos */
+.rail{background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
+.rail header{padding:16px 18px 0}
+.rail h2{margin:0 0 2px;font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px}
+.rail header p{margin:0 0 12px;font-size:13px;color:var(--faint)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:4px}
+.seg button{border:0;background:none;border-radius:9px;min-height:36px;font-size:13px;font-weight:700;color:var(--soft)}
+.seg button[aria-pressed=true]{background:var(--raise);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line2)}
+.ed{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:14px 18px 6px;font-size:13px}
+.ed b{font-weight:700}
+.ed a{color:var(--acc);font-weight:600;text-decoration:none;font-size:12px;white-space:nowrap}
+.feed{flex:1;overflow-y:auto;padding:0 10px 16px}
+.item{display:block;padding:12px 10px;border-radius:12px;text-decoration:none;border-bottom:1px solid var(--line)}
+.item:hover{background:var(--hover)}
+.item .area{font-size:11px;font-weight:700;color:var(--acc);margin-bottom:4px;display:block}
+.item strong{display:block;font-weight:600;font-size:14px;line-height:1.4;margin-bottom:4px}
+.item span{font-size:13px;color:var(--soft);line-height:1.45;display:block}
+.item.rel{background:var(--acc-bg)}
+.item .tagrel{display:inline-block;margin-top:6px;font-size:11px;font-weight:700;color:var(--acc)}
+.rail footer{padding:10px 18px 14px;border-top:1px solid var(--line);font-size:12px;color:var(--faint)}
+
+@media(max-width:1180px){.app{grid-template-columns:232px minmax(0,1fr)}.rail{display:none}.rail.open{display:flex;position:fixed;inset:0 0 0 auto;width:min(360px,100%);z-index:20;box-shadow:-20px 0 40px rgb(0 0 0/.5)}.inf-btn{display:inline-flex}}
+@media(min-width:1181px){.inf-btn{display:none}.rail .x{display:none}}
+@media(max-width:800px){.app{grid-template-columns:minmax(0,1fr)}.side{display:none}.side.open{display:flex;position:fixed;inset:0 auto 0 0;width:min(300px,86%);z-index:20;box-shadow:20px 0 40px rgb(0 0 0/.5)}.menu{display:inline-flex}.top .crumb{display:none}.ans{grid-template-columns:minmax(0,1fr)}.av{display:none}.ans h2{font-size:26px}.ghost .t{display:none}}
+.x{margin-left:auto;border:0;background:none;color:var(--soft);width:36px;height:36px;border-radius:9px}
+.toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}
 .toast.on{opacity:1}
-@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}.scroll{scroll-behavior:auto}}
 </style>
 </head>
 <body>
-<header class="band">
- <div class="wrap">
-  <div class="brand">
-   <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M13 3v20M6 23h14M4 8h18M13 5l-1 3h2zM4 8l-3 7a3 3 0 0 0 6 0zM22 8l-3 7a3 3 0 0 0 6 0z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
-   Buscador de leis
+<div class="app">
+ <aside class="side" id="side">
+  <div class="logo"><i><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v13M4 14.5h8M2 4.5h12M2 4.5 0.5 9a2 2 0 0 0 3 0zM14 4.5 12.5 9a2 2 0 0 0 3 0z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></i>Buscador de leis<button class="x" id="closeSide" aria-label="Fechar menu" style="display:none">✕</button></div>
+  <button class="new" id="newq"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Nova pesquisa<kbd>Ctrl K</kbd></button>
+  <div>
+   <h6>Hoje</h6>
+   <nav id="hist"></nav>
   </div>
-  <h1>Qual tema você quer pesquisar?</h1>
-  <form id="busca" role="search">
-   <input id="q" name="q" value="revelia" aria-label="Tema jurídico" placeholder="Digite um tema, ex.: revelia, usucapião, tutela de urgência" autocomplete="off">
-   <button type="submit" aria-label="Pesquisar"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9h11M10 4l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-  </form>
-  <div class="sug" id="sug"><span>Tente:</span></div>
- </div>
-</header>
+  <div>
+   <h6>Salvos</h6>
+   <nav>
+    <a href="#"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2h8v12l-4-3-4 3z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span>CPC, art. 345</span></a>
+    <a href="#"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2h8v12l-4-3-4 3z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span>Súmula 523 do STF</span></a>
+   </nav>
+  </div>
+  <div class="me"><b>D</b><div>Davi<small>Estudo e prática</small></div></div>
+ </aside>
 
-<div class="band bar"><div class="wrap tabs" id="bar"></div></div>
+ <section class="main">
+  <div class="top">
+   <button class="ghost menu" id="openSide" aria-label="Abrir menu"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+   <span class="crumb">Pesquisas /</span><h1>Revelia</h1>
+   <span class="sp"></span>
+   <button class="ghost" id="save"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2h8v12l-4-3-4 3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span class="t">Salvar</span></button>
+   <button class="ghost inf-btn" id="openRail"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h10v12H3zM6 5h4M6 8h4M6 11h2" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>Informativos</button>
+  </div>
 
-<main class="band">
- <div class="wrap grid">
-  <aside>
-   <div class="ai">
-    <div class="tag">Resumo da IA</div>
-    <h2>Revelia</h2>
-    <p>É revel o réu que, citado, <mark>não apresenta contestação</mark> no prazo. O efeito principal é a presunção de veracidade dos fatos alegados pelo autor, que não é absoluta.</p>
-    <ul>
-     <li>Regra geral no processo civil: CPC, arts. 344 a 346.</li>
-     <li>Exceções ao efeito material: CPC, art. 345.</li>
-     <li>Na Justiça do Trabalho a ausência à audiência gera revelia: CLT, art. 844.</li>
-     <li>No processo penal não há presunção de veracidade: CPP, arts. 366 e 367.</li>
-    </ul>
-    <div class="map" id="map"></div>
-    <p class="note">A IA pode errar. Confira o texto oficial antes de usar em peça ou prova.</p>
+  <div class="scroll" id="scroll">
+   <div class="col">
+    <div class="q"><p>revelia</p></div>
+    <div class="ans">
+     <div class="av"><svg width="16" height="16" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 0l1.6 5.4L14 7l-5.4 1.6L7 14l-1.6-5.4L0 7l5.4-1.6z" fill="currentColor"/></svg></div>
+     <div>
+      <h2>Revelia</h2>
+      <p>Revelia é a situação do réu que, citado, <mark>não apresenta contestação</mark> no prazo legal <button class="cite" data-go="l1">1</button>. Seu efeito material é a presunção de veracidade dos fatos alegados pelo autor, mas essa presunção é relativa: ela não incide nas hipóteses do art. 345 do CPC <button class="cite" data-go="l2">2</button> e cede diante das provas dos autos <button class="cite" data-go="j2">5</button>.</p>
+      <p>Fora do processo civil as regras mudam. Na Justiça do Trabalho a revelia decorre da ausência à audiência <button class="cite" data-go="l4">3</button>; no processo penal não há presunção contra o acusado, e a falta de defesa técnica gera nulidade absoluta <button class="cite" data-go="j1">4</button>.</p>
+      <ul class="keys">
+       <li><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Prazos contra o revel sem advogado correm da publicação no órgão oficial (CPC, art. 346).</span></li>
+       <li><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Revel citado por edital ou hora certa recebe curador especial (CPC, art. 72, II; Súmula 196 do STJ) <button class="cite" data-go="j3">6</button>.</span></li>
+       <li><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>O revel pode intervir a qualquer tempo, recebendo o processo no estado em que se encontra.</span></li>
+      </ul>
+      <div class="tools">
+       <button data-copytext="ans"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3H4a1 1 0 0 0-1 1v7" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>Copiar resposta</button>
+       <button id="regen"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.5-3.6M13 2.5v2.5h-2.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Refazer</button>
+       <button id="deeper"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Aprofundar</button>
+      </div>
+
+      <p class="lbl">Fontes citadas <em>6</em></p>
+      <div class="src" id="src"></div>
+
+      <div class="tabs" role="tablist" id="tabs"></div>
+      <div class="chips" id="chips"></div>
+      <div id="list"></div>
+     </div>
+    </div>
    </div>
-  </aside>
-  <section id="res"></section>
- </div>
-</main>
+  </div>
 
-<footer class="band"><div class="wrap">Textos citados conforme a redação vigente publicada no portal da legislação do Planalto. Esta é uma prévia de design com resultados de exemplo para "revelia".</div></footer>
+  <div class="composer">
+   <form class="box" id="ask">
+    <label for="q" class="sr" style="position:absolute;left:-9999px">Pergunta</label>
+    <textarea id="q" rows="1" placeholder="Pergunte sobre qualquer tema jurídico, ex.: prazo para contestar no juizado"></textarea>
+    <div class="brow">
+     <button type="button" class="tog" aria-pressed="true" data-src="lei">Legislação</button>
+     <button type="button" class="tog" aria-pressed="true" data-src="jur">Jurisprudência</button>
+     <button type="button" class="tog" aria-pressed="false" data-src="inf">Informativos</button>
+     <select id="trib" aria-label="Tribunais"><option>STF, STJ e TJSC</option><option>Só STF</option><option>Só STJ</option><option>Só TJSC</option></select>
+     <button class="send" type="submit" aria-label="Pesquisar"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 14V4M4.5 8.5 9 4l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+   </form>
+   <p class="disc">A IA pode errar. Confira o texto oficial antes de usar em peça ou prova.</p>
+  </div>
+ </section>
+
+ <aside class="rail" id="rail" aria-label="Informativos">
+  <header>
+   <h2><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h10v12H3zM6 5h4M6 8h4M6 11h2" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>Informativos<button class="x" id="closeRail" aria-label="Fechar informativos">✕</button></h2>
+   <p>Últimas edições dos tribunais</p>
+   <div class="seg" id="seg"></div>
+  </header>
+  <div class="ed" id="ed"></div>
+  <div class="feed" id="feed"></div>
+  <footer>Itens de exemplo para mostrar o layout. A integração real trará as edições publicadas.</footer>
+ </aside>
+</div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
 {
 const P='https://www.planalto.gov.br/ccivil_03/';
-const types=['Todas','Leis e códigos','Súmulas','Decretos e portarias'];
-const data=[
- {g:'Processo civil',d:'Onde está a regra geral e suas exceções.',items:[
-  {t:'Leis e códigos',n:'CPC, art. 344',s:'Lei 13.105/2015',u:P+'_ato2015-2018/2015/lei/l13105.htm',x:['Se o réu não contestar a ação, será considerado revel e presumir-se-ão verdadeiras as alegações de fato formuladas pelo autor.'],w:'Conceito e efeito material da revelia. Cai muito na 1ª fase da OAB.'},
-  {t:'Leis e códigos',n:'CPC, art. 345',s:'Lei 13.105/2015',u:P+'_ato2015-2018/2015/lei/l13105.htm',x:['A revelia não produz o efeito mencionado no art. 344 se:','I - havendo pluralidade de réus, algum deles contestar a ação;','II - o litígio versar sobre direitos indisponíveis;','III - a petição inicial não estiver acompanhada de instrumento que a lei considere indispensável à prova do ato;','IV - as alegações de fato formuladas pelo autor forem inverossímeis ou estiverem em contradição com prova constante dos autos.'],w:'As quatro hipóteses em que não há presunção de veracidade.'},
-  {t:'Leis e códigos',n:'CPC, art. 346',s:'Lei 13.105/2015',u:P+'_ato2015-2018/2015/lei/l13105.htm',x:['Os prazos contra o revel que não tenha patrono nos autos fluirão da data de publicação do ato decisório no órgão oficial.','Parágrafo único. O revel poderá intervir no processo em qualquer fase, recebendo-o no estado em que se encontrar.'],w:'Efeito processual: prazos correm sem intimação pessoal.'},
-  {t:'Súmulas',n:'Súmula 196 do STJ',s:'Superior Tribunal de Justiça',u:'https://scon.stj.jus.br/SCON/sumstj/',x:['Ao executado que, citado por edital ou por hora certa, permanecer revel, será nomeado curador especial, com legitimidade para apresentação de embargos.'],w:'Liga a revelia por citação ficta à curadoria especial (CPC, art. 72, II).'}]},
- {g:'Trabalho e juizados',d:'Regras próprias, ligadas à audiência.',items:[
-  {t:'Leis e códigos',n:'CLT, art. 844',s:'Decreto-Lei 5.452/1943',u:P+'decreto-lei/del5452.htm',x:['O não-comparecimento do reclamante à audiência importa o arquivamento da reclamação, e o não-comparecimento do reclamado importa revelia, além de confissão quanto à matéria de fato.'],w:'Após a Reforma Trabalhista, o § 5º aceita a contestação se o advogado do reclamado estiver presente.'},
-  {t:'Leis e códigos',n:'Lei 9.099/1995, art. 20',s:'Juizados Especiais',u:P+'leis/l9099.htm',x:['Não comparecendo o demandado à sessão de conciliação ou à audiência de instrução e julgamento, reputar-se-ão verdadeiros os fatos alegados no pedido inicial, salvo se o contrário resultar da convicção do Juiz.'],w:'No juizado, a revelia decorre da ausência, não só da falta de defesa.'}]},
- {g:'Processo penal',d:'O acusado ausente não tem os fatos presumidos contra si.',items:[
-  {t:'Leis e códigos',n:'CPP, art. 366',s:'Decreto-Lei 3.689/1941',u:P+'decreto-lei/del3689.htm',x:['Se o acusado, citado por edital, não comparecer, nem constituir advogado, ficarão suspensos o processo e o curso do prazo prescricional, podendo o juiz determinar a produção antecipada das provas consideradas urgentes e, se for o caso, decretar prisão preventiva, nos termos do disposto no art. 312.'],w:'Citação por edital sem comparecimento suspende processo e prescrição.'},
-  {t:'Leis e códigos',n:'CPP, art. 367',s:'Decreto-Lei 3.689/1941',u:P+'decreto-lei/del3689.htm',x:['O processo seguirá sem a presença do acusado que, citado ou intimado pessoalmente para qualquer ato, deixar de comparecer sem motivo justificado, ou, no caso de mudança de residência, não comunicar o novo endereço ao juízo.'],w:'A chamada revelia penal: o processo segue, mas a defesa técnica continua obrigatória.'}]},
- {g:'Processo administrativo',d:'Normas federais fora dos códigos.',items:[
-  {t:'Leis e códigos',n:'Lei 8.112/1990, art. 164',s:'Servidores públicos federais',u:P+'leis/l8112cons.htm',x:['Considerar-se-á revel o indiciado que, regularmente citado, não apresentar defesa no prazo legal.'],w:'No PAD, o revel recebe defensor dativo (§ 2º).'},
-  {t:'Leis e códigos',n:'Lei 9.784/1999, art. 27',s:'Processo administrativo federal',u:P+'leis/l9784.htm',x:['O desatendimento da intimação não importa o reconhecimento da verdade dos fatos, nem a renúncia a direito pelo administrado.'],w:'Afasta o efeito material da revelia no processo administrativo.'},
-  {t:'Decretos e portarias',n:'Decreto 70.235/1972, art. 21',s:'Processo administrativo fiscal',u:P+'decreto/d70235cons.htm',x:['Não sendo cumprida nem impugnada a exigência, a autoridade preparadora declarará a revelia, permanecendo o processo no órgão preparador, pelo prazo de trinta dias, para cobrança amigável.'],w:'Revelia do contribuinte que não impugna o lançamento.'}]}
+const CPC=P+'_ato2015-2018/2015/lei/l13105.htm';
+const laws=[
+ {id:'l1',n:'CPC, art. 344',s:'Lei 13.105/2015',a:'Processo civil',u:CPC,x:['Se o réu não contestar a ação, será considerado revel e presumir-se-ão verdadeiras as alegações de fato formuladas pelo autor.'],w:'Conceito e efeito material. Tema frequente na 1ª fase da OAB.'},
+ {id:'l2',n:'CPC, art. 345',s:'Lei 13.105/2015',a:'Processo civil',u:CPC,x:['A revelia não produz o efeito mencionado no art. 344 se:','I - havendo pluralidade de réus, algum deles contestar a ação;','II - o litígio versar sobre direitos indisponíveis;','III - a petição inicial não estiver acompanhada de instrumento que a lei considere indispensável à prova do ato;','IV - as alegações de fato formuladas pelo autor forem inverossímeis ou estiverem em contradição com prova constante dos autos.'],w:'As quatro exceções à presunção de veracidade.'},
+ {id:'l3',n:'CPC, art. 346',s:'Lei 13.105/2015',a:'Processo civil',u:CPC,x:['Os prazos contra o revel que não tenha patrono nos autos fluirão da data de publicação do ato decisório no órgão oficial.','Parágrafo único. O revel poderá intervir no processo em qualquer fase, recebendo-o no estado em que se encontrar.'],w:'Efeito processual da revelia.'},
+ {id:'l4',n:'CLT, art. 844',s:'Decreto-Lei 5.452/1943',a:'Trabalho',u:P+'decreto-lei/del5452.htm',x:['O não-comparecimento do reclamante à audiência importa o arquivamento da reclamação, e o não-comparecimento do reclamado importa revelia, além de confissão quanto à matéria de fato.'],w:'Após a Reforma Trabalhista, o § 5º aceita a contestação se o advogado do reclamado estiver presente.'},
+ {id:'l5',n:'Lei 9.099/1995, art. 20',s:'Juizados Especiais',a:'Juizados',u:P+'leis/l9099.htm',x:['Não comparecendo o demandado à sessão de conciliação ou à audiência de instrução e julgamento, reputar-se-ão verdadeiros os fatos alegados no pedido inicial, salvo se o contrário resultar da convicção do Juiz.'],w:'No juizado, a revelia decorre da ausência à sessão.'},
+ {id:'l6',n:'CPP, art. 366',s:'Decreto-Lei 3.689/1941',a:'Processo penal',u:P+'decreto-lei/del3689.htm',x:['Se o acusado, citado por edital, não comparecer, nem constituir advogado, ficarão suspensos o processo e o curso do prazo prescricional, podendo o juiz determinar a produção antecipada das provas consideradas urgentes e, se for o caso, decretar prisão preventiva, nos termos do disposto no art. 312.'],w:'Suspende processo e prescrição.'},
+ {id:'l7',n:'CPP, art. 367',s:'Decreto-Lei 3.689/1941',a:'Processo penal',u:P+'decreto-lei/del3689.htm',x:['O processo seguirá sem a presença do acusado que, citado ou intimado pessoalmente para qualquer ato, deixar de comparecer sem motivo justificado, ou, no caso de mudança de residência, não comunicar o novo endereço ao juízo.'],w:'A chamada revelia penal.'},
+ {id:'l8',n:'Lei 8.112/1990, art. 164',s:'Servidores federais',a:'Administrativo',u:P+'leis/l8112cons.htm',x:['Considerar-se-á revel o indiciado que, regularmente citado, não apresentar defesa no prazo legal.'],w:'No PAD, o revel recebe defensor dativo (§ 2º).'},
+ {id:'l9',n:'Decreto 70.235/1972, art. 21',s:'Processo administrativo fiscal',a:'Administrativo',u:P+'decreto/d70235cons.htm',x:['Não sendo cumprida nem impugnada a exigência, a autoridade preparadora declarará a revelia, permanecendo o processo no órgão preparador, pelo prazo de trinta dias, para cobrança amigável.'],w:'Revelia do contribuinte que não impugna o lançamento.'}
 ];
-const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const hl=s=>esc(s).replace(/(revel(ia)?|não contestar|não comparecer|não-comparecimento|não comparecendo|não apresentar defesa)/gi,'<mark>$1</mark>');
-let filter='Todas';
-const all=data.flatMap(g=>g.items);
-const bar=document.getElementById('bar'),res=document.getElementById('res'),map=document.getElementById('map');
+const juris=[
+ {id:'j1',c:'STF',n:'Súmula 523',k:'Súmula',u:'https://portal.stf.jus.br/jurisprudencia/sumariosumulas.asp',x:['No processo penal, a falta da defesa constitui nulidade absoluta, mas a sua deficiência só o anulará se houver prova de prejuízo para o réu.'],w:'Mesmo com o acusado ausente, a defesa técnica é obrigatória.'},
+ {id:'j2',c:'STJ',n:'Presunção relativa da revelia',k:'Entendimento consolidado',ill:1,u:'https://scon.stj.jus.br/SCON/',x:['A revelia gera presunção apenas relativa de veracidade dos fatos, podendo o juiz, à luz das provas dos autos, concluir de modo diverso e julgar improcedente o pedido.'],w:'Julgado ilustrativo: a busca real trará o acórdão com número e data.'},
+ {id:'j3',c:'STJ',n:'Súmula 196',k:'Súmula',u:'https://scon.stj.jus.br/SCON/sumstj/',x:['Ao executado que, citado por edital ou por hora certa, permanecer revel, será nomeado curador especial, com legitimidade para apresentação de embargos.'],w:'Liga a revelia por citação ficta à curadoria especial.'},
+ {id:'j4',c:'TJSC',n:'Apelação cível',k:'Acórdão',ill:1,u:'https://www.tjsc.jus.br/',x:['Revelia que não dispensa o exame dos documentos juntados: a presunção de veracidade não alcança alegações contrariadas pela prova dos autos.'],w:'Julgado ilustrativo: a busca real trará ementa, câmara e data.'}
+];
+const sources=[['l1','CPC, art. 344','Planalto'],['l2','CPC, art. 345','Planalto'],['l4','CLT, art. 844','Planalto'],['j1','Súmula 523','STF'],['j2','Presunção relativa','STJ'],['j3','Súmula 196','STJ']];
+const hist=['Revelia','Usucapião extraordinária','Tutela de urgência no CPC','Prescrição intercorrente','Dano moral in re ipsa'];
+const inf={
+ STF:{ed:'Edição mais recente',u:'https://portal.stf.jus.br/',it:[
+  ['Processo penal','Citação por edital e suspensão da prescrição','Limite temporal da suspensão do prazo prescricional quando o réu citado por edital não comparece.',1],
+  ['Constitucional','Competência legislativa em matéria de trânsito','Lei estadual que cria obrigação a condutores invade competência privativa da União.'],
+  ['Tributário','Imunidade de livros digitais','Alcance da imunidade a suportes exclusivamente usados para leitura.'],
+  ['Administrativo','Responsabilidade civil do Estado','Dever de indenizar por omissão na fiscalização.']]},
+ STJ:{ed:'Edição mais recente',u:'https://www.stj.jus.br/',it:[
+  ['Processo civil','Revelia e direitos indisponíveis','Presunção de veracidade afastada em ação que envolve direito indisponível.',1],
+  ['Consumidor','Atraso de voo e dano moral','Necessidade de prova do abalo em atraso de curta duração.'],
+  ['Civil','Usucapião e posse de herdeiro','Requisitos para o condômino usucapir contra os demais.'],
+  ['Processo civil','Honorários por equidade','Hipóteses em que o juiz pode fixar honorários por apreciação equitativa.']]},
+ TJSC:{ed:'Boletim mais recente',u:'https://www.tjsc.jus.br/',it:[
+  ['Família','Alimentos gravídicos','Indícios de paternidade suficientes para a fixação.'],
+  ['Processo civil','Revelia em ação de cobrança','Documentos dos autos que afastam a presunção de veracidade.',1],
+  ['Consumidor','Negativação indevida','Valor da indenização segundo as câmaras de direito civil.'],
+  ['Trânsito','Responsabilidade em colisão traseira','Presunção de culpa de quem colide por trás.']]}
+};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hl=s=>esc(s).replace(/(revel(ia)?|não contestar|não comparecer|não-comparecimento|não comparecendo|não apresentar defesa|falta da defesa)/gi,'<mark>$1</mark>');
+const ico={book:'<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2.5h7a3 3 0 0 1 3 3v8H6a3 3 0 0 1-3-3z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>',
+ out:'<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M9 3h4v4M13 3 7 9M11 9.5V13H3V5h3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ copy:'<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3H4a1 1 0 0 0-1 1v7" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>',
+ bm:'<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2h8v12l-4-3-4 3z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>',
+ bulb:'<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 13h4M6.5 10.5C5 9.6 4 8.2 4 6.5a4 4 0 0 1 8 0c0 1.7-1 3.1-2.5 4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>'};
 
-function drawBar(){
- bar.innerHTML='<b>'+all.length+' normas encontradas</b>'+types.map(t=>{
-  const c=t==='Todas'?all.length:all.filter(i=>i.t===t).length;
-  return '<button class="f" data-t="'+t+'" aria-pressed="'+(t===filter)+'">'+t+'<small>'+c+'</small></button>'}).join('');
-}
-function drawRes(){
- res.innerHTML='<p class="sample">Resultados de exemplo para mostrar o design</p>'+data.map(g=>{
-  const its=g.items.filter(i=>filter==='Todas'||i.t===filter);
-  if(!its.length)return '';
-  return '<div class="group"><h3>'+g.g+'</h3><p>'+g.d+'</p>'+its.map(i=>'<article><header><h4>'+i.n+'</h4><span class="src">'+i.s+'</span></header><div class="law">'+i.x.map((l,k)=>'<p'+(k&&/^[IVX]+ -/.test(l)?' class="inc"':'')+'>'+hl(l)+'</p>').join('')+'</div><p class="why">'+i.w+'</p><div class="acts"><a href="'+i.u+'" target="_blank" rel="noopener">Abrir texto oficial</a><button data-copy="'+esc(i.n+' ('+i.s+'): '+i.x.join(' '))+'">Copiar</button></div></article>').join('')+'</div>';
- }).join('');
-}
-map.innerHTML=data.map(g=>'<div><span>'+g.g+'</span><i style="width:'+(g.items.length*25)+'%"></i><em>'+g.items.length+'</em></div>').join('');
-document.getElementById('sug').insertAdjacentHTML('beforeend',['usucapião','tutela de urgência','prescrição intercorrente','LGPD'].map(s=>'<button type="button">'+s+'</button>').join(''));
+let tab='lei',court='Todos',infc='STJ';
+const $=id=>document.getElementById(id);
 
-const toast=document.getElementById('toast');let tt;
+$('hist').innerHTML=hist.map((h,i)=>'<a href="#"'+(i?'':' class="on"')+'>'+'<svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span>'+esc(h)+'</span></a>').join('');
+$('src').innerHTML=sources.map((s,i)=>'<a href="#'+s[0]+'" data-go="'+s[0]+'"><b><span class="n">'+(i+1)+'</span>'+esc(s[1])+'</b><span>'+esc(s[2])+'</span></a>').join('');
+
+function card(i,isJ){
+ const head=isJ?'<span class="court '+i.c+'">'+i.c+'</span><h3>'+esc(i.n)+'</h3><span class="badge">'+esc(i.k)+'</span>'+(i.ill?'<span class="ill">ilustrativo</span>':''):'<h3>'+esc(i.n)+'</h3><span class="meta">'+esc(i.s)+'</span><span class="sp"></span><span class="badge">'+esc(i.a)+'</span>';
+ return '<article class="card" id="'+i.id+'"><div class="ch">'+head+'</div><div class="law">'+i.x.map((l,k)=>'<p'+(k&&/^[IVX]+ -/.test(l)?' class="inc"':'')+'>'+hl(l)+'</p>').join('')+'</div><p class="why">'+ico.bulb+'<span>'+esc(i.w)+'</span></p><div class="acts"><a href="'+i.u+'" target="_blank" rel="noopener">'+ico.out+(isJ?'Ver no tribunal':'Texto oficial')+'</a><button data-copy="'+esc(i.n+': '+i.x.join(' '))+'">'+ico.copy+'Copiar</button><button data-save>'+ico.bm+'Salvar</button></div></article>';
+}
+function draw(){
+ const tl=[['lei','Legislação',laws.length],['jur','Jurisprudência',juris.length]];
+ $('tabs').innerHTML=tl.map(t=>'<button class="tab" role="tab" data-tab="'+t[0]+'" aria-selected="'+(t[0]===tab)+'">'+t[1]+'<small>'+t[2]+'</small></button>').join('');
+ if(tab==='jur'){
+  $('chips').innerHTML=['Todos','STF','STJ','TJSC'].map(c=>'<button class="chip" data-court="'+c+'" aria-pressed="'+(c===court)+'">'+c+'</button>').join('');
+  $('list').innerHTML=juris.filter(j=>court==='Todos'||j.c===court).map(j=>card(j,1)).join('');
+ }else{
+  $('chips').innerHTML='';
+  $('list').innerHTML=laws.map(l=>card(l,0)).join('');
+ }
+}
+function drawInf(){
+ $('seg').innerHTML=Object.keys(inf).map(k=>'<button data-inf="'+k+'" aria-pressed="'+(k===infc)+'">'+k+'</button>').join('');
+ const d=inf[infc];
+ $('ed').innerHTML='<b>'+d.ed+'</b><a href="'+d.u+'" target="_blank" rel="noopener">Ver todos</a>';
+ $('feed').innerHTML=d.it.map(i=>'<a class="item'+(i[3]?' rel':'')+'" href="'+d.u+'" target="_blank" rel="noopener"><span class="area">'+esc(i[0])+'</span><strong>'+esc(i[1])+'</strong><span>'+esc(i[2])+'</span>'+(i[3]?'<span class="tagrel">Relacionado à sua pesquisa</span>':'')+'</a>').join('');
+}
+
+const toast=$('toast');let tt;
 function say(m){toast.textContent=m;toast.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('on'),2200)}
+function go(id){
+ const isJ=id[0]==='j';
+ if((isJ&&tab!=='jur')||(!isJ&&tab!=='lei')){tab=isJ?'jur':'lei';court='Todos';draw()}
+ const el=$(id);if(el){el.scrollIntoView({block:'center'});el.style.borderColor='var(--acc)';setTimeout(()=>el.style.borderColor='',1600)}
+}
 
-bar.addEventListener('click',e=>{const b=e.target.closest('.f');if(!b)return;filter=b.dataset.t;drawBar();drawRes()});
-res.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(!b)return;navigator.clipboard.writeText(b.dataset.copy).then(()=>say('Artigo copiado'),()=>say('Não foi possível copiar'))});
-document.getElementById('sug').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.getElementById('q').value=b.textContent;say('A busca por outros temas chega na próxima etapa')});
-document.getElementById('busca').addEventListener('submit',e=>{e.preventDefault();const q=document.getElementById('q').value.trim().toLowerCase();if(q&&!q.startsWith('revel'))say('Nesta prévia só há o exemplo "revelia"')});
-drawBar();drawRes();
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button,a');if(!t)return;
+ if(t.dataset.go){e.preventDefault();go(t.dataset.go)}
+ else if(t.dataset.tab){tab=t.dataset.tab;draw()}
+ else if(t.dataset.court){court=t.dataset.court;draw()}
+ else if(t.dataset.inf){infc=t.dataset.inf;drawInf()}
+ else if(t.dataset.copy!==undefined){navigator.clipboard.writeText(t.dataset.copy).then(()=>say('Copiado'),()=>say('Não foi possível copiar'))}
+ else if(t.dataset.copytext){navigator.clipboard.writeText(document.querySelector('.ans').innerText.split('Copiar resposta')[0].trim()).then(()=>say('Resposta copiada'),()=>say('Não foi possível copiar'))}
+ else if(t.hasAttribute('data-save')||t.id==='save'){say('Salvo na barra lateral')}
+ else if(t.dataset.src){t.setAttribute('aria-pressed',t.getAttribute('aria-pressed')!=='true')}
+ else if(t.id==='openSide'){$('side').classList.add('open');$('closeSide').style.display='inline-grid'}
+ else if(t.id==='closeSide'){$('side').classList.remove('open')}
+ else if(t.id==='openRail'){$('rail').classList.add('open')}
+ else if(t.id==='closeRail'){$('rail').classList.remove('open')}
+ else if(t.id==='newq'){$('q').focus()}
+ else if(t.id==='regen'||t.id==='deeper'){say('A IA entra na próxima etapa')}
+ else if(t.closest('#hist')||t.closest('.side nav')){e.preventDefault();say('Histórico de exemplo nesta prévia')}
+});
+$('ask').addEventListener('submit',e=>{e.preventDefault();say('Nesta prévia a busca mostra só o exemplo "revelia"')});
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('ask').requestSubmit()}});
+$('q').addEventListener('input',e=>{e.target.style.height='auto';e.target.style.height=e.target.scrollHeight+'px'});
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('q').focus()}});
+draw();drawInf();
 }
 </script>
 </body>
