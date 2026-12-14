@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Buscador de leis</title>
-<meta name="claude:search" content="Assistente de pesquisa jurídica com IA em tema escuro. A pessoa pergunta sobre um tema, como revelia, e recebe uma resposta com citações numeradas, os artigos de lei, as súmulas e julgados do STF, STJ e TJSC. Abas separam legislação, jurisprudência e súmulas, e uma seção própria reúne os informativos do STF, STJ e TJSC. Parece um chat de IA jurídica, no estilo de ferramentas como o Jus IA.">
+<meta name="claude:search" content="Assistente de pesquisa jurídica com IA em tema escuro. A pessoa pesquisa um tema, como revelia, recebe uma resposta com citações numeradas e conferidas, os artigos de lei, as súmulas e julgados do STF, STJ e TJSC, e pode fazer perguntas de seguimento. Abas separam legislação, jurisprudência e súmulas, e uma seção própria reúne os informativos do STF, STJ e TJSC. Parece um chat de IA jurídica, no estilo de ferramentas como o Jus IA.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&display=swap" rel="stylesheet">
@@ -161,6 +161,24 @@ svg{flex:none}
 #iseg{max-width:360px}
 .ed{padding:18px 0 8px}
 #ifeed .item{padding:16px 12px}
+.turn+.turn{margin-top:40px;padding-top:32px;border-top:1px solid var(--line)}
+.ex{font-size:12px;color:var(--faint);margin:-4px 0 14px}
+.load{display:flex;align-items:center;gap:10px;color:var(--soft);font-size:15px;padding:6px 0 20px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--acc);animation:pulse 1s infinite alternate}
+@keyframes pulse{from{opacity:.25}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.dot{animation:none}}
+.err{background:rgb(232 160 168/.1);border:1px solid rgb(232 160 168/.35);color:var(--ink);border-radius:12px;padding:12px 14px;font-size:14px;margin-bottom:16px}
+.jmeta{font-size:13px;color:var(--soft);margin:-4px 0 10px}
+.sit{font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px;border:1px solid currentColor}
+.sit.ok{color:#9fe0c0}.sit.bad{color:var(--stf)}.sit.rep{color:var(--stj)}
+.chk{font-size:11px;font-weight:700;display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:6px}
+.chk.ok{color:#9fe0c0;background:rgb(159 224 192/.1)}.chk.duvida{color:#f0d38a;background:rgb(240 211 138/.1)}.chk.erro{color:var(--stf);background:rgb(232 160 168/.12)}.chk.wait{color:var(--faint);background:var(--raise)}
+.card.erro{opacity:.7}
+.cite.erro{background:rgb(232 160 168/.15);color:var(--stf)}
+.side nav a .rm{margin-left:auto;opacity:0;border:0;background:none;color:var(--faint);width:24px;height:24px;border-radius:6px;flex:none}
+.side nav a:hover .rm,.side nav a:focus-within .rm{opacity:1}
+@media(hover:none){.side nav a .rm{opacity:1}}
+.side .none{font-size:13px;color:var(--faint);padding:4px 10px;margin:0}
 .rail footer{padding:10px 18px 14px;border-top:1px solid var(--line);font-size:12px;color:var(--faint)}
 
 @media(max-width:800px){.app{grid-template-columns:minmax(0,1fr)}.side{display:none}.side.open{display:flex;position:fixed;inset:0 auto 0 0;width:min(300px,86%);z-index:20;box-shadow:20px 0 40px rgb(0 0 0/.5)}.menu{display:inline-flex}.top .crumb{display:none}.ans{grid-template-columns:minmax(0,1fr)}.av{display:none}.ans h2{font-size:26px}.ghost .t{display:none}}
@@ -180,14 +198,12 @@ svg{flex:none}
    <a href="#informativos" data-view="inf"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h10v12H3zM6 5h4M6 8h4M6 11h2" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Informativos</span></a>
   </nav>
   <div>
-   <h6>Hoje</h6>
+   <h6>Histórico</h6>
    <nav id="hist"></nav>
   </div>
   <div>
    <h6>Salvos</h6>
-   <nav>
-        <a href="#"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2h8v12l-4-3-4 3z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span>Súmula 523 do STF</span></a>
-   </nav>
+   <nav id="saved"></nav>
   </div>
   <div class="me"><b>D</b><div>Davi<small>Estudo e prática</small></div></div>
  </aside>
@@ -195,46 +211,19 @@ svg{flex:none}
  <section class="main" id="vsearch">
   <div class="top">
    <button class="ghost menu" id="openSide" aria-label="Abrir menu"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
-   <span class="crumb">Pesquisas /</span><h1>Revelia</h1>
+   <span class="crumb">Pesquisas /</span><h1 id="title">Revelia</h1>
    <span class="sp"></span>
-   <button class="ghost" id="save"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2h8v12l-4-3-4 3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span class="t">Salvar</span></button>
+   <button class="ghost" id="save"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2h8v12l-4-3-4 3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span class="t">Salvar pesquisa</span></button>
   </div>
 
   <div class="scroll" id="scroll">
-   <div class="col">
-    <div class="q"><p>revelia</p></div>
-    <div class="ans">
-     <div class="av"><svg width="16" height="16" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 0l1.6 5.4L14 7l-5.4 1.6L7 14l-1.6-5.4L0 7l5.4-1.6z" fill="currentColor"/></svg></div>
-     <div>
-      <h2>Revelia</h2>
-      <p>Revelia é a situação do réu que, citado, <mark>não apresenta contestação</mark> no prazo legal <button class="cite" data-go="l1">1</button>. Seu efeito material é a presunção de veracidade dos fatos alegados pelo autor, mas essa presunção é relativa: ela não incide nas hipóteses do art. 345 do CPC <button class="cite" data-go="l2">2</button> e cede diante das provas dos autos <button class="cite" data-go="j2">5</button>.</p>
-      <p>Fora do processo civil as regras mudam. Na Justiça do Trabalho a revelia decorre da ausência à audiência <button class="cite" data-go="l4">3</button>; no processo penal não há presunção contra o acusado, e a falta de defesa técnica gera nulidade absoluta <button class="cite" data-go="j1">4</button>.</p>
-      <ul class="keys">
-       <li><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Prazos contra o revel sem advogado correm da publicação no órgão oficial (CPC, art. 346).</span></li>
-       <li><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Revel citado por edital ou hora certa recebe curador especial (CPC, art. 72, II; Súmula 196 do STJ) <button class="cite" data-go="j3">6</button>.</span></li>
-       <li><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>O revel pode intervir a qualquer tempo, recebendo o processo no estado em que se encontra.</span></li>
-      </ul>
-      <div class="tools">
-       <button data-copytext="ans"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3H4a1 1 0 0 0-1 1v7" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>Copiar resposta</button>
-       <button id="regen"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.5-3.6M13 2.5v2.5h-2.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Refazer</button>
-       <button id="deeper"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Aprofundar</button>
-      </div>
-
-      <p class="lbl">Fontes citadas <em>6</em></p>
-      <div class="src" id="src"></div>
-
-      <div class="tabs" role="tablist" id="tabs"></div>
-      <div class="chips" id="chips"></div>
-            <div id="list"></div>
-     </div>
-    </div>
-   </div>
+   <div class="col" id="thread"></div>
   </div>
 
   <div class="composer">
    <form class="box" id="ask">
     <label for="q" class="sr" style="position:absolute;left:-9999px">Pergunta</label>
-    <textarea id="q" rows="1" placeholder="Pergunte sobre qualquer tema jurídico, ex.: prazo para contestar no juizado"></textarea>
+    <textarea id="q" rows="1" placeholder="Pesquise um tema ou faça uma pergunta, ex.: usucapião extraordinária"></textarea>
     <div class="brow">
      <button type="button" class="tog" aria-pressed="true" data-src="lei">Legislação</button>
      <button type="button" class="tog" aria-pressed="true" data-src="jur">Jurisprudência</button>
@@ -269,67 +258,213 @@ svg{flex:none}
 
 <script>
 {
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const P='https://www.planalto.gov.br/ccivil_03/';
 const CPC=P+'_ato2015-2018/2015/lei/l13105.htm';
-const laws=[
- {id:'l1',n:'CPC, art. 344',s:'Lei 13.105/2015',a:'Processo civil',u:CPC,x:['Se o réu não contestar a ação, será considerado revel e presumir-se-ão verdadeiras as alegações de fato formuladas pelo autor.'],w:'Conceito e efeito material. Tema frequente na 1ª fase da OAB.'},
- {id:'l2',n:'CPC, art. 345',s:'Lei 13.105/2015',a:'Processo civil',u:CPC,x:['A revelia não produz o efeito mencionado no art. 344 se:','I - havendo pluralidade de réus, algum deles contestar a ação;','II - o litígio versar sobre direitos indisponíveis;','III - a petição inicial não estiver acompanhada de instrumento que a lei considere indispensável à prova do ato;','IV - as alegações de fato formuladas pelo autor forem inverossímeis ou estiverem em contradição com prova constante dos autos.'],w:'As quatro exceções à presunção de veracidade.'},
- {id:'l3',n:'CPC, art. 346',s:'Lei 13.105/2015',a:'Processo civil',u:CPC,x:['Os prazos contra o revel que não tenha patrono nos autos fluirão da data de publicação do ato decisório no órgão oficial.','Parágrafo único. O revel poderá intervir no processo em qualquer fase, recebendo-o no estado em que se encontrar.'],w:'Efeito processual da revelia.'},
- {id:'l4',n:'CLT, art. 844',s:'Decreto-Lei 5.452/1943',a:'Trabalho',u:P+'decreto-lei/del5452.htm',x:['O não-comparecimento do reclamante à audiência importa o arquivamento da reclamação, e o não-comparecimento do reclamado importa revelia, além de confissão quanto à matéria de fato.'],w:'Após a Reforma Trabalhista, o § 5º aceita a contestação se o advogado do reclamado estiver presente.'},
- {id:'l5',n:'Lei 9.099/1995, art. 20',s:'Juizados Especiais',a:'Juizados',u:P+'leis/l9099.htm',x:['Não comparecendo o demandado à sessão de conciliação ou à audiência de instrução e julgamento, reputar-se-ão verdadeiros os fatos alegados no pedido inicial, salvo se o contrário resultar da convicção do Juiz.'],w:'No juizado, a revelia decorre da ausência à sessão.'},
- {id:'l6',n:'CPP, art. 366',s:'Decreto-Lei 3.689/1941',a:'Processo penal',u:P+'decreto-lei/del3689.htm',x:['Se o acusado, citado por edital, não comparecer, nem constituir advogado, ficarão suspensos o processo e o curso do prazo prescricional, podendo o juiz determinar a produção antecipada das provas consideradas urgentes e, se for o caso, decretar prisão preventiva, nos termos do disposto no art. 312.'],w:'Suspende processo e prescrição.'},
- {id:'l7',n:'CPP, art. 367',s:'Decreto-Lei 3.689/1941',a:'Processo penal',u:P+'decreto-lei/del3689.htm',x:['O processo seguirá sem a presença do acusado que, citado ou intimado pessoalmente para qualquer ato, deixar de comparecer sem motivo justificado, ou, no caso de mudança de residência, não comunicar o novo endereço ao juízo.'],w:'A chamada revelia penal.'},
- {id:'l8',n:'Lei 8.112/1990, art. 164',s:'Servidores federais',a:'Administrativo',u:P+'leis/l8112cons.htm',x:['Considerar-se-á revel o indiciado que, regularmente citado, não apresentar defesa no prazo legal.'],w:'No PAD, o revel recebe defensor dativo (§ 2º).'},
- {id:'l9',n:'Decreto 70.235/1972, art. 21',s:'Processo administrativo fiscal',a:'Administrativo',u:P+'decreto/d70235cons.htm',x:['Não sendo cumprida nem impugnada a exigência, a autoridade preparadora declarará a revelia, permanecendo o processo no órgão preparador, pelo prazo de trinta dias, para cobrança amigável.'],w:'Revelia do contribuinte que não impugna o lançamento.'}
-];
-const juris=[
- {id:'j2',c:'STJ',n:'Presunção relativa da revelia',k:'Entendimento consolidado',ill:1,u:'https://scon.stj.jus.br/SCON/',x:['A revelia gera presunção apenas relativa de veracidade dos fatos, podendo o juiz, à luz das provas dos autos, concluir de modo diverso e julgar improcedente o pedido.'],w:'A busca real trará o acórdão com número e data.'},
- {id:'j5',c:'STF',n:'Revelia no processo penal',k:'Acórdão',ill:1,u:'https://portal.stf.jus.br/',x:['A ausência do acusado citado pessoalmente não dispensa a atuação da defesa técnica, sob pena de nulidade.'],w:'A busca real trará o acórdão com número e data.'},
- {id:'j4',c:'TJSC',n:'Apelação cível',k:'Acórdão',ill:1,u:'https://www.tjsc.jus.br/',x:['Revelia que não dispensa o exame dos documentos juntados: a presunção de veracidade não alcança alegações contrariadas pela prova dos autos.'],w:'A busca real trará ementa, câmara e data.'}
-];
-const sums=[
- {id:'j1',c:'STF',n:'Súmula 523',k:'Súmula',u:'https://portal.stf.jus.br/jurisprudencia/sumariosumulas.asp',x:['No processo penal, a falta da defesa constitui nulidade absoluta, mas a sua deficiência só o anulará se houver prova de prejuízo para o réu.'],w:'Mesmo com o acusado ausente, a defesa técnica é obrigatória.'},
- {id:'j6',c:'STF',n:'Súmula 351',k:'Súmula',u:'https://portal.stf.jus.br/jurisprudencia/sumariosumulas.asp',x:['É nula a citação por edital de réu preso na mesma unidade da Federação em que o juiz exerce a sua jurisdição.'],w:'Limite à citação ficta no processo penal.'},
- {id:'j3',c:'STJ',n:'Súmula 196',k:'Súmula',u:'https://scon.stj.jus.br/SCON/sumstj/',x:['Ao executado que, citado por edital ou por hora certa, permanecer revel, será nomeado curador especial, com legitimidade para apresentação de embargos.'],w:'Revelia por citação ficta gera curadoria especial.'},
- {id:'j7',c:'STJ',n:'Súmula 415',k:'Súmula',u:'https://scon.stj.jus.br/SCON/sumstj/',x:['O período de suspensão do prazo prescricional é regulado pelo máximo da pena cominada.'],w:'Limite da suspensão do art. 366 do CPP.'},
- {id:'j8',c:'STJ',n:'Súmula 455',k:'Súmula',u:'https://scon.stj.jus.br/SCON/sumstj/',x:['A decisão que determina a produção antecipada de provas com base no art. 366 do CPP deve ser concretamente fundamentada, não a justificando unicamente o mero decurso do tempo.'],w:'Provas antecipadas do réu citado por edital.'}
-];
-const sources=[['l1','CPC, art. 344','Planalto'],['l2','CPC, art. 345','Planalto'],['l4','CLT, art. 844','Planalto'],['j1','Súmula 523','STF'],['j2','Presunção relativa','STJ'],['j3','Súmula 196','STJ']];
-const hist=['Revelia','Usucapião extraordinária','Tutela de urgência no CPC','Prescrição intercorrente'];
+
+/* Exemplo inicial: mesma estrutura que a IA devolve */
+const EXAMPLE={q:'revelia',example:true,titulo:'Revelia',
+ resposta:['Revelia é a situação do réu que, citado, não apresenta contestação no prazo legal [L1]. Seu efeito material é a presunção de veracidade dos fatos alegados pelo autor, mas essa presunção é relativa: não incide nas hipóteses do art. 345 do CPC [L2] e cede diante das provas dos autos [J1].',
+  'Fora do processo civil as regras mudam. Na Justiça do Trabalho a revelia decorre da ausência à audiência [L4]; no processo penal não há presunção contra o acusado, e a falta de defesa técnica gera nulidade absoluta [S1].'],
+ pontos:['Prazos contra o revel sem advogado correm da publicação no órgão oficial [L3].','Revel citado por edital ou hora certa recebe curador especial [S3].','O revel pode intervir a qualquer tempo, recebendo o processo no estado em que se encontra [L3].'],
+ leis:[
+  {id:'L1',norma:'CPC, art. 344',diploma:'Lei 13.105/2015',area:'Processo civil',url:CPC,texto:['Se o réu não contestar a ação, será considerado revel e presumir-se-ão verdadeiras as alegações de fato formuladas pelo autor.'],nota:'Conceito e efeito material. Tema frequente na 1ª fase da OAB.'},
+  {id:'L2',norma:'CPC, art. 345',diploma:'Lei 13.105/2015',area:'Processo civil',url:CPC,texto:['A revelia não produz o efeito mencionado no art. 344 se:','I - havendo pluralidade de réus, algum deles contestar a ação;','II - o litígio versar sobre direitos indisponíveis;','III - a petição inicial não estiver acompanhada de instrumento que a lei considere indispensável à prova do ato;','IV - as alegações de fato formuladas pelo autor forem inverossímeis ou estiverem em contradição com prova constante dos autos.'],nota:'As quatro exceções à presunção de veracidade.'},
+  {id:'L3',norma:'CPC, art. 346',diploma:'Lei 13.105/2015',area:'Processo civil',url:CPC,texto:['Os prazos contra o revel que não tenha patrono nos autos fluirão da data de publicação do ato decisório no órgão oficial.','Parágrafo único. O revel poderá intervir no processo em qualquer fase, recebendo-o no estado em que se encontrar.'],nota:'Efeito processual da revelia.'},
+  {id:'L4',norma:'CLT, art. 844',diploma:'Decreto-Lei 5.452/1943',area:'Trabalho',url:P+'decreto-lei/del5452.htm',texto:['O não-comparecimento do reclamante à audiência importa o arquivamento da reclamação, e o não-comparecimento do reclamado importa revelia, além de confissão quanto à matéria de fato.'],nota:'Após a Reforma Trabalhista, o § 5º aceita a contestação se o advogado do reclamado estiver presente.'},
+  {id:'L5',norma:'Lei 9.099/1995, art. 20',diploma:'Juizados Especiais',area:'Juizados',url:P+'leis/l9099.htm',texto:['Não comparecendo o demandado à sessão de conciliação ou à audiência de instrução e julgamento, reputar-se-ão verdadeiros os fatos alegados no pedido inicial, salvo se o contrário resultar da convicção do Juiz.'],nota:'No juizado, a revelia decorre da ausência à sessão.'},
+  {id:'L6',norma:'CPP, art. 366',diploma:'Decreto-Lei 3.689/1941',area:'Processo penal',url:P+'decreto-lei/del3689.htm',texto:['Se o acusado, citado por edital, não comparecer, nem constituir advogado, ficarão suspensos o processo e o curso do prazo prescricional, podendo o juiz determinar a produção antecipada das provas consideradas urgentes e, se for o caso, decretar prisão preventiva, nos termos do disposto no art. 312.'],nota:'Suspende processo e prescrição.'},
+  {id:'L7',norma:'Lei 8.112/1990, art. 164',diploma:'Servidores federais',area:'Administrativo',url:P+'leis/l8112cons.htm',texto:['Considerar-se-á revel o indiciado que, regularmente citado, não apresentar defesa no prazo legal.'],nota:'No PAD, o revel recebe defensor dativo (§ 2º).'}],
+ juris:[
+  {id:'J1',tribunal:'STJ',titulo:'Presunção relativa da revelia',classe:'Entendimento consolidado',numero:'',relator:'',orgao:'',data:'',situacao:'Vigente',tese:'A revelia gera presunção apenas relativa de veracidade dos fatos, podendo o juiz, à luz das provas dos autos, concluir de modo diverso e julgar improcedente o pedido.',nota:'Entendimento reiterado nas Turmas de direito privado.'}],
+ sumulas:[
+  {id:'S1',tribunal:'STF',numero:'523',texto:'No processo penal, a falta da defesa constitui nulidade absoluta, mas a sua deficiência só o anulará se houver prova de prejuízo para o réu.',situacao:'Vigente',nota:'Mesmo com o acusado ausente, a defesa técnica é obrigatória.'},
+  {id:'S2',tribunal:'STF',numero:'351',texto:'É nula a citação por edital de réu preso na mesma unidade da Federação em que o juiz exerce a sua jurisdição.',situacao:'Vigente',nota:'Limite à citação ficta no processo penal.'},
+  {id:'S3',tribunal:'STJ',numero:'196',texto:'Ao executado que, citado por edital ou por hora certa, permanecer revel, será nomeado curador especial, com legitimidade para apresentação de embargos.',situacao:'Vigente',nota:'Revelia por citação ficta gera curadoria especial.'},
+  {id:'S4',tribunal:'STJ',numero:'415',texto:'O período de suspensão do prazo prescricional é regulado pelo máximo da pena cominada.',situacao:'Vigente',nota:'Limite da suspensão do art. 366 do CPP.'}],
+ check:{L1:{status:'ok'},L2:{status:'ok'},L3:{status:'ok'},L4:{status:'ok'},L5:{status:'ok'},L6:{status:'ok'},L7:{status:'ok'},J1:{status:'ok'},S1:{status:'ok'},S2:{status:'ok'},S3:{status:'ok'},S4:{status:'ok'}}
+};
+
 const inf={
  STF:{ed:'Edição mais recente',u:'https://portal.stf.jus.br/',it:[['Processo penal','Citação por edital e suspensão da prescrição','Limite temporal da suspensão do prazo quando o réu citado por edital não comparece.'],['Constitucional','Competência legislativa em matéria de trânsito','Lei estadual que cria obrigação a condutores invade competência privativa da União.'],['Tributário','Imunidade de livros digitais','Alcance da imunidade a suportes usados só para leitura.']]},
  STJ:{ed:'Edição mais recente',u:'https://processo.stj.jus.br/jurisprudencia/externo/informativo/',it:[['Processo civil','Revelia e direitos indisponíveis','Presunção de veracidade afastada em ação que envolve direito indisponível.'],['Consumidor','Atraso de voo e dano moral','Necessidade de prova do abalo em atraso de curta duração.'],['Civil','Usucapião e posse de herdeiro','Requisitos para o condômino usucapir contra os demais.'],['Processo civil','Honorários por equidade','Hipóteses em que o juiz pode fixar honorários por apreciação equitativa.']]},
  TJSC:{ed:'Boletim mais recente',u:'https://www.tjsc.jus.br/',it:[['Família','Alimentos gravídicos','Indícios de paternidade suficientes para a fixação.'],['Consumidor','Negativação indevida','Valor da indenização segundo as câmaras de direito civil.'],['Trânsito','Colisão traseira','Presunção de culpa de quem colide por trás.']]}
 };
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const hl=s=>esc(s).replace(/(revel(ia)?|não contestar|não comparecer|não-comparecimento|não comparecendo|não apresentar defesa|falta da defesa)/gi,'<mark>$1</mark>');
-const ico={book:'<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2.5h7a3 3 0 0 1 3 3v8H6a3 3 0 0 1-3-3z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>',
+
+/* armazenamento local (só neste navegador) */
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let convs=store.get('leis.convs',[]);
+let saved=store.get('leis.saved',[]);
+let conv={id:'ex',titulo:'Revelia',turns:[structuredClone(EXAMPLE)]};
+let busy=false,infc='STJ';
+
+/* links oficiais */
+const OK_HOSTS=['www.planalto.gov.br','planalto.gov.br','portal.stf.jus.br','jurisprudencia.stf.jus.br','scon.stj.jus.br','processo.stj.jus.br','www.stj.jus.br','www.tjsc.jus.br','busca.tjsc.jus.br','www.lexml.gov.br','www.in.gov.br'];
+function official(u){try{const x=new URL(u);return x.protocol==='https:'&&OK_HOSTS.includes(x.hostname)?x.href:''}catch(e){return ''}}
+const enc=encodeURIComponent;
+function lawUrl(l){return official(l.url)||'https://www.lexml.gov.br/busca/search?keyword='+enc(l.norma+' '+(l.diploma||''))}
+function jurUrl(j,sum){
+ const q=sum?'Súmula '+j.numero:(j.numero||j.titulo||j.tese||'');
+ if(j.tribunal==='STJ')return sum?'https://scon.stj.jus.br/SCON/sumstj/':'https://scon.stj.jus.br/SCON/pesquisar.jsp?livre='+enc(q);
+ if(j.tribunal==='STF')return 'https://jurisprudencia.stf.jus.br/pages/search?base='+(sum?'sumulas':'acordaos')+'&queryString='+enc(sum?j.numero:q);
+ if(j.tribunal==='TJSC')return 'https://busca.tjsc.jus.br/jurisprudencia/';
+ return 'https://www.lexml.gov.br/busca/search?keyword='+enc(q);
+}
+
+/* realce dos termos pesquisados */
+function terms(q){return [...new Set(String(q).toLowerCase().normalize('NFC').match(/[\p{L}]{4,}/gu)||[])].filter(w=>!['para','como','qual','quais','sobre','quando','entre','pela','pelo','esse','essa','isso','prazo'].includes(w)).slice(0,6)}
+function hl(text,ts){let h=esc(text);if(!ts.length)return h;const re=new RegExp('('+ts.map(t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').slice(0,Math.max(4,t.length-2))).join('|')+')[\\p{L}]*','giu');return h.replace(re,m=>'<mark>'+m+'</mark>')}
+
+const ico={
  out:'<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M9 3h4v4M13 3 7 9M11 9.5V13H3V5h3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
  copy:'<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3H4a1 1 0 0 0-1 1v7" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>',
  bm:'<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2h8v12l-4-3-4 3z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>',
- bulb:'<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 13h4M6.5 10.5C5 9.6 4 8.2 4 6.5a4 4 0 0 1 8 0c0 1.7-1 3.1-2.5 4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>'};
+ bulb:'<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 13h4M6.5 10.5C5 9.6 4 8.2 4 6.5a4 4 0 0 1 8 0c0 1.7-1 3.1-2.5 4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
+ chk:'<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ spark:'<svg width="16" height="16" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 0l1.6 5.4L14 7l-5.4 1.6L7 14l-1.6-5.4L0 7l5.4-1.6z" fill="currentColor"/></svg>',
+ srch:'<svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>'
+};
+const CHK={ok:'Conferido',duvida:'Conferir',erro:'Não confirmado',wait:'Conferindo…'};
+const chkBadge=(t,id)=>{const c=t.check?.[id];const st=c?c.status:(t.checking?'wait':'');return st?'<span class="chk '+st+'" title="'+esc(c?.obs||'')+'">'+CHK[st]+'</span>':''};
+function sitClass(s){s=String(s||'').toLowerCase();return /superad|cancelad|revogad/.test(s)?'bad':/repetitiv|repercuss|vinculante/.test(s)?'rep':'ok'}
 
-let tab='lei',infc='STJ',court='Todos';
-const $=id=>document.getElementById(id);
+/* numeração das citações por ordem de aparição */
+function allItems(t){return [...(t.leis||[]),...(t.juris||[]),...(t.sumulas||[])]}
+function citeOrder(t){const o=[];const txt=[...(t.resposta||[]),...(t.pontos||[])].join(' ');for(const m of txt.matchAll(/\[([LJS]\d+)\]/g))if(!o.includes(m[1])&&allItems(t).some(i=>i.id===m[1]))o.push(m[1]);return o}
+function withCites(text,t,ti,order){return esc(text).replace(/\s*\[([LJS]\d+)\]/g,(m,id)=>{const n=order.indexOf(id);if(n<0)return '';const bad=t.check?.[id]?.status==='erro';return ' <button class="cite'+(bad?' erro':'')+'" data-go="'+ti+'|'+id+'">'+(n+1)+'</button>'})}
+function nameOf(t,id){const i=allItems(t).find(x=>x.id===id);if(!i)return ['',''];if(id[0]==='L')return [i.norma,'Planalto'];if(id[0]==='S')return ['Súmula '+i.numero,i.tribunal];return [i.numero||i.titulo,i.tribunal]}
 
-$('hist').innerHTML=hist.map((h,i)=>'<a href="#"'+(i?'':' class="on"')+'>'+'<svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span>'+esc(h)+'</span></a>').join('');
-$('src').innerHTML=sources.map((s,i)=>'<a href="#'+s[0]+'" data-go="'+s[0]+'"><b><span class="n">'+(i+1)+'</span>'+esc(s[1])+'</b><span>'+esc(s[2])+'</span></a>').join('');
-
-function card(i,isJ){
- const head=isJ?'<span class="court '+i.c+'">'+i.c+'</span><h3>'+esc(i.n)+'</h3><span class="badge">'+esc(i.k)+'</span>'+(i.ill?'<span class="ill">ilustrativo</span>':''):'<h3>'+esc(i.n)+'</h3><span class="meta">'+esc(i.s)+'</span><span class="sp"></span><span class="badge">'+esc(i.a)+'</span>';
- return '<article class="card" id="'+i.id+'"><div class="ch">'+head+'</div><div class="law">'+i.x.map((l,k)=>'<p'+(k&&/^[IVX]+ -/.test(l)?' class="inc"':'')+'>'+hl(l)+'</p>').join('')+'</div><p class="why">'+ico.bulb+'<span>'+esc(i.w)+'</span></p><div class="acts"><a href="'+i.u+'" target="_blank" rel="noopener">'+ico.out+(isJ?'Ver no tribunal':'Texto oficial')+'</a><button data-copy="'+esc(i.n+': '+i.x.join(' '))+'">'+ico.copy+'Copiar</button><button data-save>'+ico.bm+'Salvar</button></div></article>';
-}
-function draw(){
- const tl=[['lei','Legislação',laws],['jur','Jurisprudência',juris],['sum','Súmulas',sums]];
- $('tabs').innerHTML=tl.map(t=>'<button class="tab" role="tab" data-tab="'+t[0]+'" aria-selected="'+(t[0]===tab)+'">'+t[1]+'<small>'+t[2].length+'</small></button>').join('');
- let it=tl.find(t=>t[0]===tab)[2];
- if(tab==='lei'){$('chips').innerHTML=''}
- else{
-  $('chips').innerHTML=['Todos','STF','STJ','TJSC'].map(c=>'<button class="chip" data-court="'+c+'" aria-pressed="'+(c===court)+'">'+c+(c==='Todos'?'':' <span style="opacity:.6">'+it.filter(i=>i.c===c).length+'</span>')+'</button>').join('');
-  it=it.filter(i=>court==='Todos'||i.c===court);
+function card(t,ti,i,kind,ts){
+ const dom='t'+ti+'-'+i.id,err=t.check?.[i.id]?.status==='erro';let head,body,meta='',url,copy;
+ if(kind==='lei'){
+  head='<h3>'+esc(i.norma)+'</h3><span class="meta">'+esc(i.diploma)+'</span><span class="sp"></span>'+chkBadge(t,i.id)+(i.area?'<span class="badge">'+esc(i.area)+'</span>':'');
+  body=(i.texto||[]).map((l,k)=>'<p'+(k&&/^[IVXL]+\s*[-–]/.test(l)?' class="inc"':'')+'>'+hl(l,ts)+'</p>').join('');
+  url=lawUrl(i);copy=i.norma+' ('+i.diploma+'): '+(i.texto||[]).join(' ');
+ }else if(kind==='sum'){
+  head='<span class="court '+esc(i.tribunal)+'">'+esc(i.tribunal)+'</span><h3>Súmula '+esc(i.numero)+'</h3>'+(i.situacao?'<span class="sit '+sitClass(i.situacao)+'">'+esc(i.situacao)+'</span>':'')+'<span class="sp"></span>'+chkBadge(t,i.id);
+  body='<p>'+hl(i.texto,ts)+'</p>';url=jurUrl(i,1);copy='Súmula '+i.numero+' do '+i.tribunal+': '+i.texto;
+ }else{
+  head='<span class="court '+esc(i.tribunal)+'">'+esc(i.tribunal)+'</span><h3>'+esc(i.titulo||i.numero)+'</h3>'+(i.classe?'<span class="badge">'+esc(i.classe)+'</span>':'')+(i.situacao?'<span class="sit '+sitClass(i.situacao)+'">'+esc(i.situacao)+'</span>':'')+'<span class="sp"></span>'+chkBadge(t,i.id);
+  const m=[i.numero,i.relator&&('Rel. '+i.relator),i.orgao,i.data].filter(Boolean);
+  meta=m.length?'<p class="jmeta">'+m.map(esc).join(' · ')+'</p>':'<p class="jmeta">Sem número de processo: confira no tribunal antes de citar.</p>';
+  body='<p>'+hl(i.tese,ts)+'</p>';url=jurUrl(i,0);copy=(i.numero?i.numero+' ('+i.tribunal+'): ':i.tribunal+': ')+i.tese;
  }
- $('list').innerHTML=it.length?it.map(i=>card(i,tab!=='lei')).join(''):'<p class="empty">Nenhum resultado do '+court+' para este tema.</p>';
+ const obs=t.check?.[i.id]?.obs;
+ return '<article class="card'+(err?' erro':'')+'" id="'+dom+'"><div class="ch">'+head+'</div>'+meta+'<div class="law">'+body+'</div>'+(i.nota?'<p class="why">'+ico.bulb+'<span>'+esc(i.nota)+'</span></p>':'')+(obs&&t.check[i.id].status!=='ok'?'<p class="why" style="color:#f0d38a">'+ico.bulb+'<span>'+esc(obs)+'</span></p>':'')+'<div class="acts"><a href="'+esc(url)+'" target="_blank" rel="noopener">'+ico.out+(kind==='lei'?'Texto oficial':'Ver no tribunal')+'</a><button data-copy="'+esc(copy)+'">'+ico.copy+'Copiar</button><button data-keep="'+esc(JSON.stringify({n:kind==='lei'?i.norma:kind==='sum'?'Súmula '+i.numero+' do '+i.tribunal:(i.numero||i.titulo)+' ('+i.tribunal+')',u:url}))+'">'+ico.bm+'Salvar</button></div></article>';
 }
+
+function renderTurn(t,ti){
+ const head='<div class="q"><p>'+esc(t.q)+'</p></div>';
+ if(t.loading)return '<div class="turn" id="turn'+ti+'">'+head+'<div class="ans"><div class="av">'+ico.spark+'</div><div><div class="load"><span class="dot"></span>'+esc(t.loading)+'</div></div></div></div>';
+ if(t.error)return '<div class="turn" id="turn'+ti+'">'+head+'<div class="ans"><div class="av">'+ico.spark+'</div><div><p class="err">'+esc(t.error)+'</p><div class="tools"><button data-retry="'+ti+'">Tentar de novo</button></div></div></div></div>';
+ const ts=terms(conv.turns[0].q+' '+t.q),order=citeOrder(t);
+ t.tab=t.tab||'lei';t.court=t.court||'Todos';
+ const groups=[['lei','Legislação',t.leis||[]],['jur','Jurisprudência',t.juris||[]],['sum','Súmulas',t.sumulas||[]]];
+ let list=groups.find(g=>g[0]===t.tab)[2],chips='';
+ if(t.tab!=='lei'){
+  chips='<div class="chips">'+['Todos','STF','STJ','TJSC'].map(c=>'<button class="chip" data-court="'+ti+'|'+c+'" aria-pressed="'+(c===t.court)+'">'+c+(c==='Todos'?'':' <span style="opacity:.6">'+list.filter(i=>i.tribunal===c).length+'</span>')+'</button>').join('')+'</div>';
+  list=list.filter(i=>t.court==='Todos'||i.tribunal===t.court);
+ }
+ return '<div class="turn" id="turn'+ti+'">'+head+'<div class="ans"><div class="av">'+ico.spark+'</div><div>'+
+  (ti===0?'<h2>'+esc(t.titulo||t.q)+'</h2>':'')+(t.example?'<p class="ex">Pesquisa de exemplo. Digite um tema abaixo para pesquisar com a IA.</p>':'')+
+  (t.resposta||[]).map(p=>'<p>'+withCites(p,t,ti,order)+'</p>').join('')+
+  ((t.pontos||[]).length?'<ul class="keys">'+t.pontos.map(p=>'<li>'+ico.chk+'<span>'+withCites(p,t,ti,order)+'</span></li>').join('')+'</ul>':'')+
+  '<div class="tools"><button data-copyans="'+ti+'">'+ico.copy+'Copiar resposta</button>'+(t.example?'':'<button data-retry="'+ti+'">Refazer</button>')+'<button data-deeper="'+ti+'">Aprofundar</button>'+(t.checking?'<span class="chk wait" style="align-self:center">Conferindo citações…</span>':'')+'</div>'+
+  (order.length?'<p class="lbl">Fontes citadas <em>'+order.length+'</em></p><div class="src">'+order.map((id,n)=>{const [a,b]=nameOf(t,id);return '<a href="#" data-go="'+ti+'|'+id+'"><b><span class="n">'+(n+1)+'</span>'+esc(a)+'</b><span>'+esc(b)+'</span></a>'}).join('')+'</div>':'')+
+  '<div class="tabs" role="tablist">'+groups.map(g=>'<button class="tab" role="tab" data-tab="'+ti+'|'+g[0]+'" aria-selected="'+(g[0]===t.tab)+'">'+g[1]+'<small>'+g[2].length+'</small></button>').join('')+'</div>'+chips+
+  (list.length?list.map(i=>card(t,ti,i,t.tab,ts)).join(''):'<p class="empty">Nada encontrado aqui para este tema.</p>')+
+ '</div></div></div>';
+}
+function render(){
+ $('thread').innerHTML=conv.turns.map(renderTurn).join('');
+ $('title').textContent=conv.titulo||'Nova pesquisa';
+ $('q').placeholder=conv.id!=='ex'&&conv.turns.length?'Faça uma pergunta de seguimento sobre '+(conv.titulo||'este tema'):'Pesquise um tema ou faça uma pergunta, ex.: usucapião extraordinária';
+}
+function renderSide(){
+ $('hist').innerHTML=(convs.length?convs:[]).map(c=>'<a href="#" data-conv="'+esc(c.id)+'"'+(c.id===conv.id?' class="on"':'')+'>'+ico.srch+'<span>'+esc(c.titulo)+'</span><button class="rm" data-rmconv="'+esc(c.id)+'" aria-label="Apagar">✕</button></a>').join('')||'<p class="none">Suas pesquisas aparecem aqui.</p>';
+ $('saved').innerHTML=saved.map((s,k)=>'<a href="'+esc(official(s.u)||'#')+'" target="_blank" rel="noopener">'+ico.bm+'<span>'+esc(s.n)+'</span><button class="rm" data-rmsaved="'+k+'" aria-label="Remover">✕</button></a>').join('')||'<p class="none">Use Salvar em um item para guardá-lo.</p>';
+}
+function persist(){
+ if(conv.id==='ex')return;
+ const clean={id:conv.id,titulo:conv.titulo,turns:conv.turns.filter(t=>!t.loading&&!t.error).map(t=>{const{checking,loading,...r}=t;return r})};
+ convs=[clean,...convs.filter(c=>c.id!==conv.id)].slice(0,30);store.set('leis.convs',convs);renderSide();
+}
+
+/* IA */
+let sample=null,sampleTried=false;
+async function getSample(){if(!sampleTried){sampleTried=true;try{sample=await claude.use('sample')}catch(e){sample=null}}return sample}
+
+const SCHEMA=`Responda SOMENTE com um objeto JSON válido, sem texto fora dele, neste formato:
+{"titulo":"nome curto do tema","resposta":["parágrafo 1","parágrafo 2"],"pontos":["ponto-chave 1","ponto-chave 2","ponto-chave 3"],
+"leis":[{"id":"L1","norma":"CPC, art. 344","diploma":"Lei 13.105/2015","area":"Processo civil","url":"link do Planalto para o diploma","texto":["caput","inciso ou parágrafo"],"nota":"por que importa, em 1 frase"}],
+"juris":[{"id":"J1","tribunal":"STF|STJ|TJSC","titulo":"tese em poucas palavras","classe":"REsp, RE, Tema repetitivo, Tema de repercussão geral, Apelação etc.","numero":"número exato ou vazio","relator":"nome ou vazio","orgao":"Turma, Seção, Câmara ou vazio","data":"dd/mm/aaaa ou vazio","situacao":"Vigente|Superada|Repetitivo|Repercussão geral","tese":"o que foi decidido","nota":"1 frase"}],
+"sumulas":[{"id":"S1","tribunal":"STF|STJ|TJSC","numero":"523","texto":"texto literal","situacao":"Vigente|Vinculante|Cancelada|Superada","nota":"1 frase"}]}`;
+const RULES=`Regras:
+- Direito brasileiro vigente. Escreva em português claro, para estudante de OAB e advogado.
+- Cite no texto da resposta e dos pontos usando marcadores como [L1], [J1], [S1], que devem existir nas listas.
+- Transcreva o texto das leis e súmulas de forma LITERAL. Se não tiver certeza da redação exata, resuma e comece com "Em resumo:".
+- NUNCA invente número de processo, relator, data ou súmula. Se não souber o número exato, deixe "numero", "relator", "orgao" e "data" vazios. Prefira súmulas, temas repetitivos do STJ e temas de repercussão geral do STF, que têm número conhecido.
+- Indique em "situacao" se o entendimento está vigente ou foi superado ou cancelado.
+- "url" só de www.planalto.gov.br; se não souber o link exato, deixe vazio.
+- De 3 a 10 leis, até 6 julgados e até 6 súmulas, os mais relevantes primeiro. Listas vazias são aceitas se o tema não tiver itens daquele tipo.`;
+
+function opts(){
+ const on=k=>document.querySelector('[data-src="'+k+'"]').getAttribute('aria-pressed')==='true';
+ const trib=$('trib').value;
+ const f=[];if(!on('lei'))f.push('Deixe "leis" vazia.');if(!on('jur'))f.push('Deixe "juris" vazia.');if(!on('sum'))f.push('Deixe "sumulas" vazia.');
+ f.push(trib.startsWith('Só')?'Jurisprudência e súmulas apenas do '+trib.slice(3)+'.':'Jurisprudência e súmulas do STF, STJ e TJSC.');
+ return f.join(' ');
+}
+function pastMsgs(upto){
+ const m=[];
+ conv.turns.slice(0,upto).forEach(t=>{if(t.loading||t.error)return;m.push({role:'user',content:t.q});m.push({role:'assistant',content:JSON.stringify({titulo:t.titulo,resposta:t.resposta,leis:(t.leis||[]).map(l=>l.norma),juris:(t.juris||[]).map(j=>j.tribunal+' '+(j.numero||j.titulo)),sumulas:(t.sumulas||[]).map(s=>'Súmula '+s.numero+' '+s.tribunal)})})});
+ return m;
+}
+function norm(r){
+ const a=x=>Array.isArray(x)?x:[];
+ const leis=a(r.leis).filter(l=>l&&l.norma).map((l,k)=>({id:String(l.id||'L'+(k+1)),norma:String(l.norma),diploma:String(l.diploma||''),area:String(l.area||''),url:String(l.url||''),texto:a(l.texto).map(String).length?a(l.texto).map(String):[String(l.texto||'')],nota:String(l.nota||'')}));
+ const juris=a(r.juris).filter(j=>j&&(j.tese||j.titulo)).map((j,k)=>({id:String(j.id||'J'+(k+1)),tribunal:String(j.tribunal||'').toUpperCase(),titulo:String(j.titulo||''),classe:String(j.classe||''),numero:String(j.numero||''),relator:String(j.relator||''),orgao:String(j.orgao||''),data:String(j.data||''),situacao:String(j.situacao||''),tese:String(j.tese||''),nota:String(j.nota||'')}));
+ const sumulas=a(r.sumulas).filter(s=>s&&s.numero&&s.texto).map((s,k)=>({id:String(s.id||'S'+(k+1)),tribunal:String(s.tribunal||'').toUpperCase(),numero:String(s.numero).replace(/^s[úu]mula\s*/i,''),texto:String(s.texto),situacao:String(s.situacao||''),nota:String(s.nota||'')}));
+ return {titulo:String(r.titulo||''),resposta:a(r.resposta).map(String),pontos:a(r.pontos).map(String),leis,juris,sumulas};
+}
+function failMsg(e){
+ if(e?.code==='not_granted')return 'A IA não foi liberada para esta página. Permita o acesso quando o pedido aparecer e tente de novo.';
+ if(e?.code==='rate_limited')return 'Muitas pesquisas em pouco tempo. Espere um minuto e tente de novo.';
+ return 'Não consegui concluir a pesquisa agora. Tente de novo.';
+}
+
+async function ask(q,ti){
+ if(busy)return;const s=await getSample();
+ if(!s){say('A IA não está disponível nesta visualização. Abra a página no claude.ai.');return}
+ busy=true;
+ const followUp=ti>0;
+ const t={q,loading:followUp?'Pensando na sua pergunta de seguimento…':'Pesquisando legislação, jurisprudência e súmulas…'};
+ conv.turns[ti]=t;conv.turns.length=ti+1;render();
+ $('turn'+ti)?.scrollIntoView({block:'start'});
+ const prompt=(followUp?'Pergunta de seguimento sobre a pesquisa acima. Responda a ela trazendo as normas, julgados e súmulas pertinentes a ESTA pergunta.\n\n':'Pesquise o tema jurídico abaixo e liste as principais normas, julgados e súmulas.\n\n')+'Pergunta: '+q+'\n\n'+opts()+'\n\n'+RULES+'\n\n'+SCHEMA;
+ try{
+  const r=norm(await s.json([...pastMsgs(ti),{role:'user',content:prompt}],{modelTier:'complex',cache:false}));
+  if(!r.resposta.length&&!r.leis.length)throw {code:'empty'};
+  Object.assign(t,r);delete t.loading;t.checking=true;
+  if(!followUp)conv.titulo=r.titulo||q;
+  render();persist();
+  verify(t);
+ }catch(e){delete t.loading;t.error=failMsg(e);render()}
+ busy=false;
+}
+
+async function verify(t){
+ const s=await getSample();const items=[...t.leis.map(l=>({id:l.id,tipo:'lei',ref:l.norma+' ('+l.diploma+')',texto:l.texto.join(' ')})),...t.juris.map(j=>({id:j.id,tipo:'julgado',ref:j.tribunal+' '+[j.classe,j.numero,j.relator,j.orgao,j.data].filter(Boolean).join(', '),texto:j.tese,situacao:j.situacao})),...t.sumulas.map(x=>({id:x.id,tipo:'súmula',ref:'Súmula '+x.numero+' do '+x.tribunal,texto:x.texto,situacao:x.situacao}))];
+ if(!s||!items.length){t.checking=false;render();return}
+ try{
+  const r=await s.json('Você é um revisor jurídico rigoroso. Confira cada citação abaixo contra o que você sabe do direito brasileiro vigente.\nPara cada item diga:\n- "ok" se a norma, súmula ou julgado existe, o número está certo e o texto corresponde (literal ou resumo fiel);\n- "duvida" se não tem certeza do número, da redação ou da situação atual;\n- "erro" se o item não existe, o número está errado, o texto não corresponde ou foi revogado/cancelado sem que isso esteja dito.\nEm "obs" explique em 1 frase curta o problema (vazio se ok).\nResponda SOMENTE com JSON: [{"id":"L1","status":"ok|duvida|erro","obs":""}]\n\nItens:\n'+JSON.stringify(items),{modelTier:'complex',cache:false});
+  t.check={};for(const c of Array.isArray(r)?r:[])if(c&&c.id&&['ok','duvida','erro'].includes(c.status))t.check[String(c.id)]={status:c.status,obs:String(c.obs||'')};
+ }catch(e){t.check=t.check||{}}
+ t.checking=false;render();persist();
+}
+
+/* informativos */
 function drawInf(){
  $('iseg').innerHTML=Object.keys(inf).map(k=>'<button data-inf="'+k+'" aria-pressed="'+(k===infc)+'">'+k+'</button>').join('');
  const d=inf[infc];
@@ -343,37 +478,51 @@ function view(v){
 }
 
 const toast=$('toast');let tt;
-function say(m){toast.textContent=m;toast.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('on'),2200)}
-function go(id){
- const t=laws.some(x=>x.id===id)?'lei':juris.some(x=>x.id===id)?'jur':'sum';
- if(t!==tab||court!=='Todos'){tab=t;court='Todos';draw()}
- const el=$(id);if(el){el.scrollIntoView({block:'center'});el.style.outline='2px solid var(--acc)';setTimeout(()=>el.style.outline='',1600)}
+function say(m){toast.textContent=m;toast.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('on'),2600)}
+function go(ti,id){
+ const t=conv.turns[ti];if(!t)return;
+ const tab=id[0]==='L'?'lei':id[0]==='J'?'jur':'sum';
+ if(t.tab!==tab||t.court!=='Todos'){t.tab=tab;t.court='Todos';render()}
+ const el=$('t'+ti+'-'+id);if(el){el.scrollIntoView({block:'center'});el.style.outline='2px solid var(--acc)';setTimeout(()=>el.style.outline='',1600)}
 }
+function copy(text,msg){navigator.clipboard.writeText(text).then(()=>say(msg),()=>say('Não foi possível copiar'))}
+function newConv(){conv={id:'c'+Date.now(),titulo:'',turns:[]};render();$('title').textContent='Nova pesquisa';$('thread').innerHTML='<p class="isub" style="padding-top:20vh;text-align:center">Digite um tema ou uma pergunta jurídica abaixo.</p>';renderSide();view('search');$('q').focus()}
 
 document.addEventListener('click',e=>{
- const t=e.target.closest('button,a');if(!t)return;
- if(t.dataset.go){e.preventDefault();go(t.dataset.go)}
- else if(t.dataset.view){e.preventDefault();view(t.dataset.view);history.replaceState(null,'',t.dataset.view==='inf'?'#informativos':location.pathname)}
- else if(t.dataset.tab){tab=t.dataset.tab;draw()}
- else if(t.dataset.court){court=t.dataset.court;draw()}
- else if(t.dataset.inf){infc=t.dataset.inf;drawInf()}
- else if(t.hasAttribute('data-open')){$('side').classList.add('open');$('closeSide').style.display='inline-grid'}
- else if(t.dataset.copy!==undefined){navigator.clipboard.writeText(t.dataset.copy).then(()=>say('Copiado'),()=>say('Não foi possível copiar'))}
- else if(t.dataset.copytext){navigator.clipboard.writeText(document.querySelector('.ans').innerText.split('Copiar resposta')[0].trim()).then(()=>say('Resposta copiada'),()=>say('Não foi possível copiar'))}
- else if(t.hasAttribute('data-save')||t.id==='save'){say('Salvo na barra lateral')}
- else if(t.dataset.src){t.setAttribute('aria-pressed',t.getAttribute('aria-pressed')!=='true')}
- else if(t.id==='openSide'){$('side').classList.add('open');$('closeSide').style.display='inline-grid'}
- else if(t.id==='closeSide'){$('side').classList.remove('open')}
- else if(t.id==='newq'){view('search');$('q').focus()}
- else if(t.id==='regen'||t.id==='deeper'){say('A IA entra na próxima etapa')}
- else if(t.closest('#hist')||t.closest('.side nav:not(.views)')){e.preventDefault();say('Histórico de exemplo nesta prévia')}
+ const t=e.target.closest('button,a');if(!t)return;const d=t.dataset;
+ if(d.rmconv){e.preventDefault();e.stopPropagation();convs=convs.filter(c=>c.id!==d.rmconv);store.set('leis.convs',convs);if(conv.id===d.rmconv)newConv();renderSide();return}
+ if(d.rmsaved!==undefined){e.preventDefault();e.stopPropagation();saved.splice(+d.rmsaved,1);store.set('leis.saved',saved);renderSide();return}
+ if(d.go){e.preventDefault();const [ti,id]=d.go.split('|');go(+ti,id)}
+ else if(d.tab){const [ti,v]=d.tab.split('|');conv.turns[ti].tab=v;render()}
+ else if(d.court){const [ti,v]=d.court.split('|');conv.turns[ti].court=v;render()}
+ else if(d.view){e.preventDefault();view(d.view);history_(d.view)}
+ else if(d.inf){infc=d.inf;drawInf()}
+ else if(d.copy!==undefined)copy(d.copy,'Copiado')
+ else if(d.copyans!==undefined){const x=conv.turns[+d.copyans];copy([x.titulo,...x.resposta,...(x.pontos||[]).map(p=>'- '+p)].filter(Boolean).join('\n\n').replace(/\s*\[[LJS]\d+\]/g,''),'Resposta copiada')}
+ else if(d.keep){const k=JSON.parse(d.keep);if(!saved.some(s=>s.n===k.n)){saved.unshift(k);store.set('leis.saved',saved.slice(0,50));renderSide()}say('Salvo na barra lateral')}
+ else if(d.retry!==undefined){const ti=+d.retry;ask(conv.turns[ti].q,ti)}
+ else if(d.deeper!==undefined){const ti=+d.deeper;if(conv.id==='ex'){conv.id='c'+Date.now();conv.titulo='Revelia'}ask('Aprofunde: exceções, divergências entre tribunais e pontos que mais caem em prova sobre '+(conv.titulo||conv.turns[ti].q)+'.',conv.turns.length)}
+ else if(d.conv){e.preventDefault();const c=convs.find(x=>x.id===d.conv);if(c){conv=structuredClone(c);render();renderSide();view('search')}}
+ else if(d.src)t.setAttribute('aria-pressed',t.getAttribute('aria-pressed')!=='true')
+ else if(t.id==='openSide'||t.hasAttribute('data-open')){$('side').classList.add('open');$('closeSide').style.display='inline-grid'}
+ else if(t.id==='closeSide')$('side').classList.remove('open')
+ else if(t.id==='newq')newConv()
+ else if(t.id==='save'){if(conv.id==='ex'){say('Faça uma pesquisa para salvá-la')}else{persist();say('Pesquisa salva no histórico')}}
 });
-$('ask').addEventListener('submit',e=>{e.preventDefault();say('Nesta prévia a busca mostra só o exemplo "revelia"')});
+function history_(v){try{history.replaceState(null,'',v==='inf'?'#informativos':location.pathname)}catch(e){}}
+$('ask').addEventListener('submit',e=>{
+ e.preventDefault();const q=$('q').value.trim();if(!q||busy)return;
+ $('q').value='';$('q').style.height='auto';view('search');
+ if(conv.id==='ex'){conv={id:'c'+Date.now(),titulo:q,turns:[]};}
+ ask(q,conv.turns.length);
+});
 $('q').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('ask').requestSubmit()}});
 $('q').addEventListener('input',e=>{e.target.style.height='auto';e.target.style.height=e.target.scrollHeight+'px'});
-document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('q').focus()}});
-draw();drawInf();if(location.hash==='#informativos')view('inf');
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();newConv()}});
 addEventListener('hashchange',()=>view(location.hash==='#informativos'?'inf':'search'));
+
+render();renderSide();drawInf();
+if(location.hash==='#informativos')view('inf');
 }
 </script>
 </body>
