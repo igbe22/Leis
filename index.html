@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Buscador de leis</title>
-<meta name="claude:search" content="Assistente de pesquisa jurídica com IA em tema escuro. A pessoa pesquisa um tema, como revelia, recebe uma resposta com citações numeradas e conferidas, os artigos de lei, as súmulas e julgados do STF, STJ e TJSC, e pode fazer perguntas de seguimento. Abas separam legislação, jurisprudência e súmulas, e uma seção própria reúne os informativos do STF, STJ e TJSC. Parece um chat de IA jurídica, no estilo de ferramentas como o Jus IA.">
+<meta name="claude:search" content="Assistente de pesquisa jurídica com IA em tema escuro. A pessoa pesquisa um tema, como revelia, recebe uma resposta com citações numeradas e conferidas, os artigos de lei, as súmulas e julgados do STF, STJ e TJSC, e pode fazer perguntas de seguimento. Abas separam legislação, jurisprudência e súmulas, e uma seção própria reúne os informativos comentados do STF e do STJ. Parece um chat de IA jurídica, no estilo de ferramentas como o Jus IA.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&display=swap" rel="stylesheet">
@@ -179,6 +179,13 @@ svg{flex:none}
 .side nav a:hover .rm,.side nav a:focus-within .rm{opacity:1}
 @media(hover:none){.side nav a .rm{opacity:1}}
 .side .none{font-size:13px;color:var(--faint);padding:4px 10px;margin:0}
+.edn{margin-top:22px}
+.eh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin-bottom:4px}
+.eh h3{margin:0;font:500 22px/1.2 "Source Serif 4",Georgia,serif}
+.eh .meta{color:var(--faint);font-size:13px}
+#ifeed .item{position:relative}
+.tgs{display:flex!important;flex-wrap:wrap;gap:6px;margin-top:8px}
+.askit{display:inline-flex;align-items:center;gap:6px;margin-top:8px;border:0;background:none;color:var(--acc);font-size:12px;font-weight:700;padding:4px 0;min-height:32px}
 .rail footer{padding:10px 18px 14px;border-top:1px solid var(--line);font-size:12px;color:var(--faint)}
 
 @media(max-width:800px){.app{grid-template-columns:minmax(0,1fr)}.side{display:none}.side.open{display:flex;position:fixed;inset:0 auto 0 0;width:min(300px,86%);z-index:20;box-shadow:20px 0 40px rgb(0 0 0/.5)}.menu{display:inline-flex}.top .crumb{display:none}.ans{grid-template-columns:minmax(0,1fr)}.av{display:none}.ans h2{font-size:26px}.ghost .t{display:none}}
@@ -244,12 +251,11 @@ svg{flex:none}
   <div class="scroll">
    <div class="col">
     <h2 class="ih">Informativos dos tribunais</h2>
-    <p class="isub">As últimas edições, para acompanhar a jurisprudência.</p>
+    <p class="isub">As últimas edições do STF e do STJ, com os comentários do Dizer o Direito.</p>
     <div class="seg" id="iseg"></div>
     <div class="ed" id="ied"></div>
     <div id="ifeed"></div>
-    <p class="isub" style="margin-top:18px;font-size:12px">Itens de exemplo para mostrar o layout. A integração real trará as edições publicadas.</p>
-   </div>
+       </div>
   </div>
  </section>
 
@@ -286,10 +292,45 @@ const EXAMPLE={q:'revelia',example:true,titulo:'Revelia',
  check:{L1:{status:'ok'},L2:{status:'ok'},L3:{status:'ok'},L4:{status:'ok'},L5:{status:'ok'},L6:{status:'ok'},L7:{status:'ok'},J1:{status:'ok'},S1:{status:'ok'},S2:{status:'ok'},S3:{status:'ok'},S4:{status:'ok'}}
 };
 
+/* Informativos: índice das edições comentadas pelo Dizer o Direito (atualizado em 14/12/2026) */
+const INF_UPDATED='14/12/2026';
 const inf={
- STF:{ed:'Edição mais recente',u:'https://portal.stf.jus.br/',it:[['Processo penal','Citação por edital e suspensão da prescrição','Limite temporal da suspensão do prazo quando o réu citado por edital não comparece.'],['Constitucional','Competência legislativa em matéria de trânsito','Lei estadual que cria obrigação a condutores invade competência privativa da União.'],['Tributário','Imunidade de livros digitais','Alcance da imunidade a suportes usados só para leitura.']]},
- STJ:{ed:'Edição mais recente',u:'https://processo.stj.jus.br/jurisprudencia/externo/informativo/',it:[['Processo civil','Revelia e direitos indisponíveis','Presunção de veracidade afastada em ação que envolve direito indisponível.'],['Consumidor','Atraso de voo e dano moral','Necessidade de prova do abalo em atraso de curta duração.'],['Civil','Usucapião e posse de herdeiro','Requisitos para o condômino usucapir contra os demais.'],['Processo civil','Honorários por equidade','Hipóteses em que o juiz pode fixar honorários por apreciação equitativa.']]},
- TJSC:{ed:'Boletim mais recente',u:'https://www.tjsc.jus.br/',it:[['Família','Alimentos gravídicos','Indícios de paternidade suficientes para a fixação.'],['Consumidor','Negativação indevida','Valor da indenização segundo as câmaras de direito civil.'],['Trânsito','Colisão traseira','Presunção de culpa de quem colide por trás.']]}
+ STJ:[
+  {n:'911',d:'11/12/2026',u:'https://www.dizerodireito.com.br/2026/12/informativo-comentado-911-completo-e.html',pc:'https://dizerodireitodotnet.wordpress.com/wp-content/uploads/2026/12/info-911-stj.pdf',pr:'https://dizerodireitodotnet.wordpress.com/wp-content/uploads/2026/12/info-911-stj-resumido.pdf',it:[
+   ['Direito Administrativo','O Judiciário não deve reduzir multa do Banco Central que não seja irrisória nem excessiva, sob pena de invadir o mérito administrativo.',''],
+   ['Direito Civil','Discute se é possível descontar taxa de fruição na devolução de valores ao comprador de lote sem construção.',''],
+   ['Direito do Consumidor','Cobrança indevida gera devolução em dobro sem prova de má-fé do fornecedor, se violar a boa-fé objetiva.','irm'],
+   ['Direito Ambiental','Degradação prolongada de imóvel tombado gera dano moral coletivo, que dispensa prova de abalo e não é afastado pela restauração.','i'],
+   ['Direito Processual Civil','Prints de WhatsApp valem como prova sem ata notarial, mas, se impugnados especificamente, exigem autenticação ou perícia.','i'],
+   ['Direito Penal','No furto privilegiado conta só o valor da coisa subtraída, não o dano causado para praticar o crime.','im'],
+   ['Direito Processual Penal','Na lesão corporal em violência doméstica, a palavra da vítima corroborada por outras provas comprova a materialidade sem exame pericial.',''],
+   ['Execução Penal','Espécies de prisão domiciliar, imprescindibilidade da mãe em regime fechado e reavaliação periódica do benefício.','im']]},
+  {n:'910',d:'06/12/2026',u:'https://www.dizerodireito.com.br/2026/12/informativo-comentado-910-completo-e.html',pc:'https://dizerodireitodotnet.wordpress.com/wp-content/uploads/2026/11/info-910-stj.pdf',pr:'https://dizerodireitodotnet.wordpress.com/wp-content/uploads/2026/11/info-910-stj-resumido.pdf',it:[
+   ['Direito Administrativo','Professores de universidades federais podem ser removidos entre universidades nas hipóteses do art. 36 da Lei 8.112/1990.','r'],
+   ['Direito Administrativo','Não cabe recurso especial para reexaminar provas e afastar o nexo causal em ação por mau cheiro de estação de esgoto.','r'],
+   ['Direito Civil','Não é possível usucapião de imóvel submerso por reservatório de hidrelétrica.','i'],
+   ['Direito Civil','O VGBL pago ao beneficiário não é herança e fica fora do inventário.','im'],
+   ['Direito do Consumidor','O plano de saúde não precisa custear canabidiol de uso domiciliar sem previsão legal ou contratual.','i'],
+   ['Direito do Consumidor','O banco não precisa notificar o consumidor antes de cada envio ao SCR; a falta de aviso não gera exclusão nem dano moral.','i'],
+   ['Direito Processual Civil','Como cobrar na execução a diferença de correção monetária dos Temas 810, 1170, 1360 e 1361 do STF.','ir'],
+   ['Direito Processual Civil','Havendo dupla intimação (DJe/DJEN e portal eletrônico), o prazo conta da intimação pelo portal.','ir'],
+   ['Direito Tributário','Descontos e bonificações do fornecedor ao varejista não entram na base do PIS/COFINS.','r'],
+   ['Direito Tributário','O vale-transporte pago em dinheiro integra, em regra, a base de cálculo do FGTS.',''],
+   ['Direito Financeiro','A dispensa de comprovar regularidade vale só para transferências voluntárias a educação, saúde ou assistência social.','ir'],
+   ['Direito Previdenciário','Segurado com mais de 120 contribuições tem período de graça ampliado, direito que se incorpora ao patrimônio.','irm']]}],
+ STF:[
+  {n:'1237',d:'09/12/2026',u:'https://www.dizerodireito.com.br/2026/12/informativo-comentado-1237-stf-completo.html',pc:'https://dizerodireitodotnet.wordpress.com/wp-content/uploads/2026/12/info-1237-stf.pdf',pr:'https://dizerodireitodotnet.wordpress.com/wp-content/uploads/2026/12/info-1237-stf-resumido.pdf',it:[
+   ['Direito Constitucional','Conversão em dinheiro de férias e licença-prêmio não gozadas é de iniciativa do Governador; emenda parlamentar à constituição estadual não pode tratar disso.',''],
+   ['Direito Constitucional','Constituição estadual pode fixar prazo de 5 anos, contado do fato, para o Tribunal de Contas julgar processos que não sejam de contas de gestão ou de governo.',''],
+   ['Direito Constitucional','É inconstitucional lei estadual que dá a membros do MP de Contas o mesmo regime remuneratório do MP comum.',''],
+   ['Direito Constitucional','Lei ordinária não pode alterar a lei orgânica do MP estadual; o PGJ não tem prerrogativas de chefe de Poder.',''],
+   ['Direito Tributário','É constitucional lei estadual que revogou o "ICMS Verde".',''],
+   ['Direito Previdenciário','A Reforma da Previdência pôde extinguir o teto duplo de contribuição de aposentados e pensionistas com doença incapacitante.','']]},
+  {n:'1236',d:'28/11/2026',u:'https://www.dizerodireito.com.br/2026/11/informativo-comentado-1236-stf-completo.html',pc:'https://dizerodireitodotnet.wordpress.com/wp-content/uploads/2026/11/info-1236-stf.pdf',pr:'https://dizerodireitodotnet.wordpress.com/wp-content/uploads/2026/11/info-1236-stf-resumido.pdf',it:[
+   ['Direito Constitucional','É constitucional lei paulista que vincula a Polícia Penal à Secretaria da Administração Penitenciária e regula sua carreira.',''],
+   ['Direito Administrativo','O piso dos professores temporários vale a partir de 2027, ressalvadas as ações em curso em 16/04/2026.','r'],
+   ['Direito Administrativo','Policiais penais pagos por subsídio têm direito a horas extras quando não conseguem usar a folga compensatória no prazo.','i'],
+   ['Direito Tributário','O ISS não entra na base de cálculo do PIS e da COFINS.','rm']]}]
 };
 
 /* armazenamento local (só neste navegador) */
@@ -465,11 +506,16 @@ async function verify(t){
 }
 
 /* informativos */
+const TAGS={i:['Importante','ok'],r:['Repetitivo ou RG','rep'],m:['Mudança de entendimento','bad']};
 function drawInf(){
- $('iseg').innerHTML=Object.keys(inf).map(k=>'<button data-inf="'+k+'" aria-pressed="'+(k===infc)+'">'+k+'</button>').join('');
- const d=inf[infc];
- $('ied').innerHTML='<b>'+d.ed+'</b><a href="'+d.u+'" target="_blank" rel="noopener">Ver no site do '+infc+'</a>';
- $('ifeed').innerHTML=d.it.map(i=>'<a class="item" href="'+d.u+'" target="_blank" rel="noopener"><span class="area">'+esc(i[0])+'</span><strong>'+esc(i[1])+'</strong><span>'+esc(i[2])+'</span></a>').join('');
+ $('iseg').innerHTML=['STF','STJ','TJSC'].map(k=>'<button data-inf="'+k+'" aria-pressed="'+(k===infc)+'">'+k+'</button>').join('');
+ if(infc==='TJSC'){
+  $('ied').innerHTML='';
+  $('ifeed').innerHTML='<p class="empty">O Dizer o Direito comenta só os informativos do STF e do STJ. Para o TJSC, veja a <a href="https://www.tjsc.jus.br/" target="_blank" rel="noopener" style="color:var(--acc)">página do tribunal</a>.</p>';
+  return;
+ }
+ $('ied').innerHTML='<b>Comentados pelo Dizer o Direito</b><a href="https://www.dizerodireito.com.br/" target="_blank" rel="noopener">Abrir o site</a>';
+ $('ifeed').innerHTML=inf[infc].map(e=>'<section class="edn"><div class="eh"><h3>Informativo '+e.n+' do '+infc+'</h3><span class="meta">'+e.d+' · '+e.it.length+' julgados</span></div><div class="acts" style="margin-bottom:6px"><a href="'+e.u+'" target="_blank" rel="noopener">'+ico.out+'Ver comentários</a><a href="'+e.pr+'" target="_blank" rel="noopener">'+ico.out+'PDF resumido</a><a href="'+e.pc+'" target="_blank" rel="noopener">'+ico.out+'PDF completo</a></div>'+e.it.map(i=>'<div class="item"><span class="area">'+esc(i[0])+'</span><strong>'+esc(i[1])+'</strong>'+(i[2]?'<span class="tgs">'+[...i[2]].map(c=>'<span class="sit '+TAGS[c][1]+'">'+TAGS[c][0]+'</span>').join('')+'</span>':'')+'<button class="askit" data-askit="'+esc(i[1])+'">'+ico.srch+'Pesquisar com IA</button></div>').join('')+'</section>').join('')+'<p class="isub" style="margin-top:18px;font-size:12px">Índice das edições do Dizer o Direito, resumido. Atualizado em '+INF_UPDATED+'. Os comentários completos estão no site deles.</p>';
 }
 function view(v){
  $('vsearch').hidden=v!=='search';$('vinf').hidden=v!=='inf';
@@ -497,6 +543,7 @@ document.addEventListener('click',e=>{
  else if(d.court){const [ti,v]=d.court.split('|');conv.turns[ti].court=v;render()}
  else if(d.view){e.preventDefault();view(d.view);history_(d.view)}
  else if(d.inf){infc=d.inf;drawInf()}
+ else if(d.askit){view('search');conv={id:'c'+Date.now(),titulo:'',turns:[]};ask('Explique este julgado de informativo, com as normas, a jurisprudência e as súmulas relacionadas: '+d.askit,0)}
  else if(d.copy!==undefined)copy(d.copy,'Copiado')
  else if(d.copyans!==undefined){const x=conv.turns[+d.copyans];copy([x.titulo,...x.resposta,...(x.pontos||[]).map(p=>'- '+p)].filter(Boolean).join('\n\n').replace(/\s*\[[LJS]\d+\]/g,''),'Resposta copiada')}
  else if(d.keep){const k=JSON.parse(d.keep);if(!saved.some(s=>s.n===k.n)){saved.unshift(k);store.set('leis.saved',saved.slice(0,50));renderSide()}say('Salvo na barra lateral')}
