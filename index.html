@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Buscador de leis</title>
-<meta name="claude:search" content="Assistente de pesquisa jurídica com IA em tema escuro. A pessoa pesquisa um tema, como revelia, recebe uma resposta com citações numeradas e conferidas, os artigos de lei, as súmulas e julgados do STF, STJ e TJSC, e pode fazer perguntas de seguimento. Abas separam legislação, jurisprudência e súmulas, e uma seção própria reúne os informativos comentados do STF e do STJ. Parece um chat de IA jurídica, no estilo de ferramentas como o Jus IA.">
+<meta name="claude:search" content="Assistente de pesquisa jurídica com IA em tema escuro. A pessoa pesquisa um tema, como revelia, recebe uma resposta com citações numeradas e conferidas, os artigos de lei, as súmulas e julgados do STF, STJ e TJSC, e pode fazer perguntas de seguimento. Abas separam legislação, jurisprudência e súmulas, e uma seção própria reúne os informativos do STF e do STJ comentados e o informativo de jurisprudência do TJSC. Parece um chat de IA jurídica, no estilo de ferramentas como o Jus IA.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&display=swap" rel="stylesheet">
@@ -251,7 +251,7 @@ svg{flex:none}
   <div class="scroll">
    <div class="col">
     <h2 class="ih">Informativos dos tribunais</h2>
-    <p class="isub">As últimas edições do STF e do STJ, com os comentários do Dizer o Direito.</p>
+    <p class="isub">STF e STJ com os comentários do Dizer o Direito; TJSC com o informativo do próprio tribunal.</p>
     <div class="seg" id="iseg"></div>
     <div class="ed" id="ied"></div>
     <div id="ifeed"></div>
@@ -318,6 +318,18 @@ const inf={
    ['Direito Tributário','O vale-transporte pago em dinheiro integra, em regra, a base de cálculo do FGTS.',''],
    ['Direito Financeiro','A dispensa de comprovar regularidade vale só para transferências voluntárias a educação, saúde ou assistência social.','ir'],
    ['Direito Previdenciário','Segurado com mais de 120 contribuições tem período de graça ampliado, direito que se incorpora ao patrimônio.','irm']]}],
+ TJSC:[
+  {n:'169',d:'25/11/2026',src:'tjsc',u:'https://www.tjsc.jus.br/web/imprensa/-/veja-os-ultimos-entendimentos-do-tj-na-edicao-n-169-do-informativo-da-jurisprudencia',pc:'https://www.tjsc.jus.br/documents/557855/29180113/InformativodaJurisprud%C3%AAncia169.pdf/840320c7-03eb-2ba8-629c-1c026eef257c?version=1.0&t=1795626559399',total:49,it:[
+   ['Direito Processual Civil','A Central Nacional de Indisponibilidade de Bens não serve para pesquisar patrimônio do executado.','r','Órgão Especial · IRDR 5076959-44.2024.8.24.0000 · Rel. Luiz Cézar Medeiros · 07/10/2026'],
+   ['Direito Processual Civil','Imóveis distintos no mesmo loteamento não geram conexão nem prevenção entre ações possessórias.','','Grupo de Câmaras de Direito Civil · CCCiv 5034126-40.2026.8.24.0000 · Rel. Willian Quadros · 14/10/2026'],
+   ['Direito Processual Civil','Rescisória por prova falsa improcedente quando o documento não era o fundamento exclusivo da decisão.','','Grupo de Câmaras de Direito Comercial · AR 5053127-45.2025.8.24.0000 · Rel. Gilberto Gomes de Oliveira · 14/10/2026'],
+   ['Direito Processual Penal','Revisão criminal baseada em retratação vacilante e sem corroboração da vítima é improcedente.','','Primeiro Grupo de Direito Criminal · RevCrim 5047530-61.2026.8.24.0000 · Rel. Diogo Pítsica · 02/10/2026'],
+   ['Direito Processual Civil','Citar precedente inexistente configura litigância de má-fé, com multa no patamar máximo.','i','1ª Câmara de Direito Civil · ApCiv 5001769-52.2025.8.24.0061 · Rel. Edir Josias Silveira Beck · 22/10/2026'],
+   ['Direito Civil','Locador que corta a água do imóvel comercial para forçar o pagamento responde por dano moral.','','3ª Câmara de Direito Civil · ApCiv 5034361-22.2022.8.24.0008 · Rel. Antonio Augusto Baggio e Ubaldo · 21/10/2026'],
+   ['Direito do Consumidor','Cessão de dados cadastrais por relatório de birô de crédito é ilícita e gera dano moral presumido.','','5ª Câmara de Direito Civil · ApCiv 5001181-77.2026.8.24.0039 · Rel. Augusto Cesar Allet Aguiar · 27/10/2026'],
+   ['Direito Processual Civil','Tutela de evidência concedida para cirurgia em processo transexualizador, afastada perícia inútil.','','6ª Câmara de Direito Civil · AI 5069779-06.2026.8.24.0000 · Rel. Eduardo Mattos Gallo Junior · 15/10/2026'],
+   ['Direito das Sucessões','Sem declaração judicial de ausência, mantém-se a posição do herdeiro desaparecido.','','9ª Câmara de Direito Civil · ApCiv 0303469-70.2018.8.24.0045 · Rel.ª Cláudia Lambert de Faria · 22/10/2026'],
+   ['Direito das Sucessões','A credora do herdeiro renunciante pode aceitar o quinhão até o valor do crédito.','','10ª Câmara de Direito Civil · AI 5095077-97.2026.8.24.0000 · Rel. Mauricio Cavallazzi Povoas · 30/10/2026']]}],
  STF:[
   {n:'1237',d:'09/12/2026',u:'https://www.dizerodireito.com.br/2026/12/informativo-comentado-1237-stf-completo.html',pc:'https://dizerodireitodotnet.wordpress.com/wp-content/uploads/2026/12/info-1237-stf.pdf',pr:'https://dizerodireitodotnet.wordpress.com/wp-content/uploads/2026/12/info-1237-stf-resumido.pdf',it:[
    ['Direito Constitucional','Conversão em dinheiro de férias e licença-prêmio não gozadas é de iniciativa do Governador; emenda parlamentar à constituição estadual não pode tratar disso.',''],
@@ -509,13 +521,9 @@ async function verify(t){
 const TAGS={i:['Importante','ok'],r:['Repetitivo ou RG','rep'],m:['Mudança de entendimento','bad']};
 function drawInf(){
  $('iseg').innerHTML=['STF','STJ','TJSC'].map(k=>'<button data-inf="'+k+'" aria-pressed="'+(k===infc)+'">'+k+'</button>').join('');
- if(infc==='TJSC'){
-  $('ied').innerHTML='';
-  $('ifeed').innerHTML='<p class="empty">O Dizer o Direito comenta só os informativos do STF e do STJ. Para o TJSC, veja a <a href="https://www.tjsc.jus.br/" target="_blank" rel="noopener" style="color:var(--acc)">página do tribunal</a>.</p>';
-  return;
- }
- $('ied').innerHTML='<b>Comentados pelo Dizer o Direito</b><a href="https://www.dizerodireito.com.br/" target="_blank" rel="noopener">Abrir o site</a>';
- $('ifeed').innerHTML=inf[infc].map(e=>'<section class="edn"><div class="eh"><h3>Informativo '+e.n+' do '+infc+'</h3><span class="meta">'+e.d+' · '+e.it.length+' julgados</span></div><div class="acts" style="margin-bottom:6px"><a href="'+e.u+'" target="_blank" rel="noopener">'+ico.out+'Ver comentários</a><a href="'+e.pr+'" target="_blank" rel="noopener">'+ico.out+'PDF resumido</a><a href="'+e.pc+'" target="_blank" rel="noopener">'+ico.out+'PDF completo</a></div>'+e.it.map(i=>'<div class="item"><span class="area">'+esc(i[0])+'</span><strong>'+esc(i[1])+'</strong>'+(i[2]?'<span class="tgs">'+[...i[2]].map(c=>'<span class="sit '+TAGS[c][1]+'">'+TAGS[c][0]+'</span>').join('')+'</span>':'')+'<button class="askit" data-askit="'+esc(i[1])+'">'+ico.srch+'Pesquisar com IA</button></div>').join('')+'</section>').join('')+'<p class="isub" style="margin-top:18px;font-size:12px">Índice das edições do Dizer o Direito, resumido. Atualizado em '+INF_UPDATED+'. Os comentários completos estão no site deles.</p>';
+ const tj=infc==='TJSC';
+ $('ied').innerHTML=tj?'<b>Informativo da Jurisprudência Catarinense, mensal, do próprio TJSC</b><a href="https://www.tjsc.jus.br/web/imprensa/-/farol-da-jurisprudencia-amplia-o-acesso-a-producao-jurisprudencial-do-tjsc" target="_blank" rel="noopener">Outros compilados</a>':'<b>Comentados pelo Dizer o Direito</b><a href="https://www.dizerodireito.com.br/" target="_blank" rel="noopener">Abrir o site</a>';
+ $('ifeed').innerHTML=inf[infc].map(e=>'<section class="edn"><div class="eh"><h3>Informativo '+e.n+' do '+infc+'</h3><span class="meta">'+e.d+' · '+(e.total?e.total+' julgados, '+e.it.length+' destacados aqui':e.it.length+' julgados')+'</span></div><div class="acts" style="margin-bottom:6px"><a href="'+e.u+'" target="_blank" rel="noopener">'+ico.out+(tj?'Notícia da edição':'Ver comentários')+'</a>'+(e.pr?'<a href="'+e.pr+'" target="_blank" rel="noopener">'+ico.out+'PDF resumido</a>':'')+'<a href="'+e.pc+'" target="_blank" rel="noopener">'+ico.out+(tj?'PDF da edição':'PDF completo')+'</a></div>'+e.it.map(i=>'<div class="item"><span class="area">'+esc(i[0])+'</span><strong>'+esc(i[1])+'</strong>'+(i[3]?'<span>'+esc(i[3])+'</span>':'')+(i[2]?'<span class="tgs">'+[...i[2]].map(c=>'<span class="sit '+TAGS[c][1]+'">'+(tj&&c==='r'?'IRDR':tj&&c==='i'?'Destaque':TAGS[c][0])+'</span>').join('')+'</span>':'')+'<button class="askit" data-askit="'+esc(i[1])+'">'+ico.srch+'Pesquisar com IA</button></div>').join('')+'</section>').join('')+'<p class="isub" style="margin-top:18px;font-size:12px">'+(tj?'Resumo da edição publicada pelo TJSC, com os dados de cada processo. O TJSC também publica a Revista Jurisprudência Catarinense (semestral) e o Anuário das Turmas Recursais.':'Índice das edições do Dizer o Direito, resumido. Os comentários completos estão no site deles.')+' Atualizado em '+INF_UPDATED+'.</p>';
 }
 function view(v){
  $('vsearch').hidden=v!=='search';$('vinf').hidden=v!=='inf';
