@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Buscador de leis</title>
-<meta name="claude:search" content="Assistente de pesquisa jurídica com IA em tema escuro. A pessoa pergunta sobre um tema, como revelia, e recebe uma resposta com citações numeradas, os artigos de lei, as súmulas e julgados do STF, STJ e TJSC. Uma coluna fixa traz jurisprudência e súmulas, e a barra lateral mostra o informativo do STJ. Parece um chat de IA jurídica, no estilo de ferramentas como o Jus IA.">
+<meta name="claude:search" content="Assistente de pesquisa jurídica com IA em tema escuro. A pessoa pergunta sobre um tema, como revelia, e recebe uma resposta com citações numeradas, os artigos de lei, as súmulas e julgados do STF, STJ e TJSC. Abas separam legislação, jurisprudência e súmulas, e uma seção própria reúne os informativos do STF, STJ e TJSC. Parece um chat de IA jurídica, no estilo de ferramentas como o Jus IA.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&display=swap" rel="stylesheet">
@@ -27,7 +27,7 @@ mark{background:var(--hl);color:var(--ink);border-radius:3px;padding:0 .15em}
 .serif{font-family:"Source Serif 4",Georgia,serif}
 svg{flex:none}
 
-.app{display:grid;grid-template-columns:252px minmax(0,1fr) 340px;height:100%}
+.app{display:grid;grid-template-columns:252px minmax(0,1fr);height:100%}
 
 /* barra lateral */
 .side{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:18px 14px;gap:18px;overflow-y:auto}
@@ -155,10 +155,14 @@ svg{flex:none}
 .inf small{display:block;font-size:11px;font-weight:700;color:var(--acc)}
 .inf span{display:block;font-size:13px;color:var(--soft);line-height:1.4}
 .side h6 a{float:right;color:var(--acc);text-decoration:none;font-weight:600}
+.main[hidden]{display:none}
+.ih{margin:0 0 4px;font:500 30px/1.15 "Source Serif 4",Georgia,serif}
+.isub{margin:0 0 18px;color:var(--faint);font-size:14px}
+#iseg{max-width:360px}
+.ed{padding:18px 0 8px}
+#ifeed .item{padding:16px 12px}
 .rail footer{padding:10px 18px 14px;border-top:1px solid var(--line);font-size:12px;color:var(--faint)}
 
-@media(max-width:1180px){.app{grid-template-columns:232px minmax(0,1fr)}.rail{display:none}.rail.open{display:flex;position:fixed;inset:0 0 0 auto;width:min(360px,100%);z-index:20;box-shadow:-20px 0 40px rgb(0 0 0/.5)}.inf-btn{display:inline-flex}}
-@media(min-width:1181px){.inf-btn{display:none}.rail .x{display:none}}
 @media(max-width:800px){.app{grid-template-columns:minmax(0,1fr)}.side{display:none}.side.open{display:flex;position:fixed;inset:0 auto 0 0;width:min(300px,86%);z-index:20;box-shadow:20px 0 40px rgb(0 0 0/.5)}.menu{display:inline-flex}.top .crumb{display:none}.ans{grid-template-columns:minmax(0,1fr)}.av{display:none}.ans h2{font-size:26px}.ghost .t{display:none}}
 .x{margin-left:auto;border:0;background:none;color:var(--soft);width:36px;height:36px;border-radius:9px}
 .toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}
@@ -171,6 +175,10 @@ svg{flex:none}
  <aside class="side" id="side">
   <div class="logo"><i><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v13M4 14.5h8M2 4.5h12M2 4.5 0.5 9a2 2 0 0 0 3 0zM14 4.5 12.5 9a2 2 0 0 0 3 0z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></i>Buscador de leis<button class="x" id="closeSide" aria-label="Fechar menu" style="display:none">✕</button></div>
   <button class="new" id="newq"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Nova pesquisa<kbd>Ctrl K</kbd></button>
+  <nav class="views">
+   <a href="#" data-view="search" class="on"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span>Pesquisa</span></a>
+   <a href="#informativos" data-view="inf"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h10v12H3zM6 5h4M6 8h4M6 11h2" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Informativos</span></a>
+  </nav>
   <div>
    <h6>Hoje</h6>
    <nav id="hist"></nav>
@@ -181,20 +189,15 @@ svg{flex:none}
         <a href="#"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2h8v12l-4-3-4 3z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span>Súmula 523 do STF</span></a>
    </nav>
   </div>
-  <div class="inf">
-   <h6>Informativo do STJ <a href="https://processo.stj.jus.br/jurisprudencia/externo/informativo/" target="_blank" rel="noopener">Ver edição</a></h6>
-   <div id="stjinf"></div>
-  </div>
   <div class="me"><b>D</b><div>Davi<small>Estudo e prática</small></div></div>
  </aside>
 
- <section class="main">
+ <section class="main" id="vsearch">
   <div class="top">
    <button class="ghost menu" id="openSide" aria-label="Abrir menu"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
    <span class="crumb">Pesquisas /</span><h1>Revelia</h1>
    <span class="sp"></span>
    <button class="ghost" id="save"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2h8v12l-4-3-4 3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span class="t">Salvar</span></button>
-   <button class="ghost inf-btn" id="openRail"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h10v12H3zM6 5h4M6 8h4M6 11h2" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>Juris e súmulas</button>
   </div>
 
   <div class="scroll" id="scroll">
@@ -221,8 +224,7 @@ svg{flex:none}
       <div class="src" id="src"></div>
 
       <div class="tabs" role="tablist" id="tabs"></div>
-      <div class="chips" id="chips"></div>
-      <div id="list"></div>
+            <div id="list"></div>
      </div>
     </div>
    </div>
@@ -244,17 +246,24 @@ svg{flex:none}
   </div>
  </section>
 
- <aside class="rail" id="rail" aria-label="Jurisprudência e súmulas">
-  <header>
-   <h2><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v13M4 14.5h8M2 4.5h12M2 4.5 0.5 9a2 2 0 0 0 3 0zM14 4.5 12.5 9a2 2 0 0 0 3 0z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>Tribunais<button class="x" id="closeRail" aria-label="Fechar painel">✕</button></h2>
-   <p>Relacionados à sua pesquisa</p>
-   <div class="seg" id="seg" style="grid-template-columns:1fr 1fr"></div>
-  </header>
-  <div class="chips sm" id="courts"></div>
-  <div class="feed" id="feed"></div>
-  <footer>Súmulas com texto oficial. Os julgados marcados como ilustrativos são exemplos de layout.</footer>
- </aside>
-</div>
+ <section class="main" id="vinf" hidden>
+  <div class="top">
+   <button class="ghost menu" data-open aria-label="Abrir menu"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+   <h1>Informativos</h1>
+  </div>
+  <div class="scroll">
+   <div class="col">
+    <h2 class="ih">Informativos dos tribunais</h2>
+    <p class="isub">As últimas edições, para acompanhar a jurisprudência.</p>
+    <div class="seg" id="iseg"></div>
+    <div class="ed" id="ied"></div>
+    <div id="ifeed"></div>
+    <p class="isub" style="margin-top:18px;font-size:12px">Itens de exemplo para mostrar o layout. A integração real trará as edições publicadas.</p>
+   </div>
+  </div>
+ </section>
+
+ </div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -286,7 +295,11 @@ const sums=[
 ];
 const sources=[['l1','CPC, art. 344','Planalto'],['l2','CPC, art. 345','Planalto'],['l4','CLT, art. 844','Planalto'],['j1','Súmula 523','STF'],['j2','Presunção relativa','STJ'],['j3','Súmula 196','STJ']];
 const hist=['Revelia','Usucapião extraordinária','Tutela de urgência no CPC','Prescrição intercorrente'];
-const stjInf=[['Processo civil','Revelia e direitos indisponíveis'],['Consumidor','Atraso de voo e dano moral'],['Civil','Usucapião e posse de herdeiro']];
+const inf={
+ STF:{ed:'Edição mais recente',u:'https://portal.stf.jus.br/',it:[['Processo penal','Citação por edital e suspensão da prescrição','Limite temporal da suspensão do prazo quando o réu citado por edital não comparece.'],['Constitucional','Competência legislativa em matéria de trânsito','Lei estadual que cria obrigação a condutores invade competência privativa da União.'],['Tributário','Imunidade de livros digitais','Alcance da imunidade a suportes usados só para leitura.']]},
+ STJ:{ed:'Edição mais recente',u:'https://processo.stj.jus.br/jurisprudencia/externo/informativo/',it:[['Processo civil','Revelia e direitos indisponíveis','Presunção de veracidade afastada em ação que envolve direito indisponível.'],['Consumidor','Atraso de voo e dano moral','Necessidade de prova do abalo em atraso de curta duração.'],['Civil','Usucapião e posse de herdeiro','Requisitos para o condômino usucapir contra os demais.'],['Processo civil','Honorários por equidade','Hipóteses em que o juiz pode fixar honorários por apreciação equitativa.']]},
+ TJSC:{ed:'Boletim mais recente',u:'https://www.tjsc.jus.br/',it:[['Família','Alimentos gravídicos','Indícios de paternidade suficientes para a fixação.'],['Consumidor','Negativação indevida','Valor da indenização segundo as câmaras de direito civil.'],['Trânsito','Colisão traseira','Presunção de culpa de quem colide por trás.']]}
+};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hl=s=>esc(s).replace(/(revel(ia)?|não contestar|não comparecer|não-comparecimento|não comparecendo|não apresentar defesa|falta da defesa)/gi,'<mark>$1</mark>');
 const ico={book:'<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2.5h7a3 3 0 0 1 3 3v8H6a3 3 0 0 1-3-3z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>',
@@ -295,7 +308,7 @@ const ico={book:'<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="tr
  bm:'<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2h8v12l-4-3-4 3z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>',
  bulb:'<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 13h4M6.5 10.5C5 9.6 4 8.2 4 6.5a4 4 0 0 1 8 0c0 1.7-1 3.1-2.5 4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>'};
 
-let area='Todas',rtab='jur',court='Todos';
+let tab='lei',infc='STJ';
 const $=id=>document.getElementById(id);
 
 $('hist').innerHTML=hist.map((h,i)=>'<a href="#"'+(i?'':' class="on"')+'>'+'<svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span>'+esc(h)+'</span></a>').join('');
@@ -306,54 +319,53 @@ function card(i,isJ){
  return '<article class="card" id="'+i.id+'"><div class="ch">'+head+'</div><div class="law">'+i.x.map((l,k)=>'<p'+(k&&/^[IVX]+ -/.test(l)?' class="inc"':'')+'>'+hl(l)+'</p>').join('')+'</div><p class="why">'+ico.bulb+'<span>'+esc(i.w)+'</span></p><div class="acts"><a href="'+i.u+'" target="_blank" rel="noopener">'+ico.out+(isJ?'Ver no tribunal':'Texto oficial')+'</a><button data-copy="'+esc(i.n+': '+i.x.join(' '))+'">'+ico.copy+'Copiar</button><button data-save>'+ico.bm+'Salvar</button></div></article>';
 }
 function draw(){
- const areas=['Todas',...new Set(laws.map(l=>l.a))];
- $('tabs').innerHTML='<button class="tab" role="tab" aria-selected="true">Legislação<small>'+laws.length+'</small></button>';
- $('chips').innerHTML=areas.map(c=>'<button class="chip" data-area="'+c+'" aria-pressed="'+(c===area)+'">'+c+'</button>').join('');
- $('list').innerHTML=laws.filter(l=>area==='Todas'||l.a===area).map(l=>card(l,0)).join('');
+ const tl=[['lei','Legislação',laws],['jur','Jurisprudência',juris],['sum','Súmulas',sums]];
+ $('tabs').innerHTML=tl.map(t=>'<button class="tab" role="tab" data-tab="'+t[0]+'" aria-selected="'+(t[0]===tab)+'">'+t[1]+'<small>'+t[2].length+'</small></button>').join('');
+ $('list').innerHTML=tl.find(t=>t[0]===tab)[2].map(i=>card(i,tab!=='lei')).join('');
 }
-function drawRail(){
- const src=rtab==='jur'?juris:sums;
- $('seg').innerHTML=[['jur','Jurisprudência',juris.length],['sum','Súmulas',sums.length]].map(t=>'<button data-rtab="'+t[0]+'" aria-pressed="'+(t[0]===rtab)+'">'+t[1]+' <span style="color:var(--faint);font-weight:600">'+t[2]+'</span></button>').join('');
- $('courts').innerHTML=['Todos','STF','STJ','TJSC'].map(c=>'<button class="chip" data-court="'+c+'" aria-pressed="'+(c===court)+'">'+c+'</button>').join('');
- const it=src.filter(j=>court==='Todos'||j.c===court);
- $('feed').innerHTML=it.length?it.map(j=>card(j,1).replace('class="card"','class="rc"')).join(''):'<p class="empty">Nenhum resultado do '+court+' para este tema.</p>';
+function drawInf(){
+ $('iseg').innerHTML=Object.keys(inf).map(k=>'<button data-inf="'+k+'" aria-pressed="'+(k===infc)+'">'+k+'</button>').join('');
+ const d=inf[infc];
+ $('ied').innerHTML='<b>'+d.ed+'</b><a href="'+d.u+'" target="_blank" rel="noopener">Ver no site do '+infc+'</a>';
+ $('ifeed').innerHTML=d.it.map(i=>'<a class="item" href="'+d.u+'" target="_blank" rel="noopener"><span class="area">'+esc(i[0])+'</span><strong>'+esc(i[1])+'</strong><span>'+esc(i[2])+'</span></a>').join('');
 }
-$('stjinf').innerHTML=stjInf.map(i=>'<a href="https://processo.stj.jus.br/jurisprudencia/externo/informativo/" target="_blank" rel="noopener"><small>'+esc(i[0])+'</small><span>'+esc(i[1])+'</span></a>').join('')+'<p style="margin:4px 10px 0;font-size:11px;color:var(--faint)">Itens de exemplo, só para leitura</p>';
+function view(v){
+ $('vsearch').hidden=v!=='search';$('vinf').hidden=v!=='inf';
+ document.querySelectorAll('[data-view]').forEach(a=>a.classList.toggle('on',a.dataset.view===v));
+ $('side').classList.remove('open');
+}
 
 const toast=$('toast');let tt;
 function say(m){toast.textContent=m;toast.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('on'),2200)}
 function go(id){
- let el;
- if(id[0]==='j'){
-  rtab=sums.some(x=>x.id===id)?'sum':'jur';court='Todos';drawRail();
-  if(innerWidth<=1180)$('rail').classList.add('open');
- }else if(area!=='Todas'&&!laws.some(l=>l.id===id&&l.a===area)){area='Todas';draw()}
- el=$(id);if(el){el.scrollIntoView({block:'center'});el.style.outline='2px solid var(--acc)';setTimeout(()=>el.style.outline='',1600)}
+ const t=laws.some(x=>x.id===id)?'lei':juris.some(x=>x.id===id)?'jur':'sum';
+ if(t!==tab){tab=t;draw()}
+ const el=$(id);if(el){el.scrollIntoView({block:'center'});el.style.outline='2px solid var(--acc)';setTimeout(()=>el.style.outline='',1600)}
 }
 
 document.addEventListener('click',e=>{
  const t=e.target.closest('button,a');if(!t)return;
  if(t.dataset.go){e.preventDefault();go(t.dataset.go)}
- else if(t.dataset.area){area=t.dataset.area;draw()}
- else if(t.dataset.court){court=t.dataset.court;drawRail()}
- else if(t.dataset.rtab){rtab=t.dataset.rtab;drawRail()}
+ else if(t.dataset.view){e.preventDefault();view(t.dataset.view);history.replaceState(null,'',t.dataset.view==='inf'?'#informativos':location.pathname)}
+ else if(t.dataset.tab){tab=t.dataset.tab;draw()}
+ else if(t.dataset.inf){infc=t.dataset.inf;drawInf()}
+ else if(t.hasAttribute('data-open')){$('side').classList.add('open');$('closeSide').style.display='inline-grid'}
  else if(t.dataset.copy!==undefined){navigator.clipboard.writeText(t.dataset.copy).then(()=>say('Copiado'),()=>say('Não foi possível copiar'))}
  else if(t.dataset.copytext){navigator.clipboard.writeText(document.querySelector('.ans').innerText.split('Copiar resposta')[0].trim()).then(()=>say('Resposta copiada'),()=>say('Não foi possível copiar'))}
  else if(t.hasAttribute('data-save')||t.id==='save'){say('Salvo na barra lateral')}
  else if(t.dataset.src){t.setAttribute('aria-pressed',t.getAttribute('aria-pressed')!=='true')}
  else if(t.id==='openSide'){$('side').classList.add('open');$('closeSide').style.display='inline-grid'}
  else if(t.id==='closeSide'){$('side').classList.remove('open')}
- else if(t.id==='openRail'){$('rail').classList.add('open')}
- else if(t.id==='closeRail'){$('rail').classList.remove('open')}
- else if(t.id==='newq'){$('q').focus()}
+ else if(t.id==='newq'){view('search');$('q').focus()}
  else if(t.id==='regen'||t.id==='deeper'){say('A IA entra na próxima etapa')}
- else if(t.closest('.side nav')){e.preventDefault();say('Histórico de exemplo nesta prévia')}
+ else if(t.closest('#hist')||t.closest('.side nav:not(.views)')){e.preventDefault();say('Histórico de exemplo nesta prévia')}
 });
 $('ask').addEventListener('submit',e=>{e.preventDefault();say('Nesta prévia a busca mostra só o exemplo "revelia"')});
 $('q').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('ask').requestSubmit()}});
 $('q').addEventListener('input',e=>{e.target.style.height='auto';e.target.style.height=e.target.scrollHeight+'px'});
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('q').focus()}});
-draw();drawRail();
+draw();drawInf();if(location.hash==='#informativos')view('inf');
+addEventListener('hashchange',()=>view(location.hash==='#informativos'?'inf':'search'));
 }
 </script>
 </body>
