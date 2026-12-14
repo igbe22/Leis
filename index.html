@@ -224,6 +224,7 @@ svg{flex:none}
       <div class="src" id="src"></div>
 
       <div class="tabs" role="tablist" id="tabs"></div>
+      <div class="chips" id="chips"></div>
             <div id="list"></div>
      </div>
     </div>
@@ -308,7 +309,7 @@ const ico={book:'<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="tr
  bm:'<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2h8v12l-4-3-4 3z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>',
  bulb:'<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 13h4M6.5 10.5C5 9.6 4 8.2 4 6.5a4 4 0 0 1 8 0c0 1.7-1 3.1-2.5 4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>'};
 
-let tab='lei',infc='STJ';
+let tab='lei',infc='STJ',court='Todos';
 const $=id=>document.getElementById(id);
 
 $('hist').innerHTML=hist.map((h,i)=>'<a href="#"'+(i?'':' class="on"')+'>'+'<svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span>'+esc(h)+'</span></a>').join('');
@@ -321,7 +322,13 @@ function card(i,isJ){
 function draw(){
  const tl=[['lei','Legislação',laws],['jur','Jurisprudência',juris],['sum','Súmulas',sums]];
  $('tabs').innerHTML=tl.map(t=>'<button class="tab" role="tab" data-tab="'+t[0]+'" aria-selected="'+(t[0]===tab)+'">'+t[1]+'<small>'+t[2].length+'</small></button>').join('');
- $('list').innerHTML=tl.find(t=>t[0]===tab)[2].map(i=>card(i,tab!=='lei')).join('');
+ let it=tl.find(t=>t[0]===tab)[2];
+ if(tab==='lei'){$('chips').innerHTML=''}
+ else{
+  $('chips').innerHTML=['Todos','STF','STJ','TJSC'].map(c=>'<button class="chip" data-court="'+c+'" aria-pressed="'+(c===court)+'">'+c+(c==='Todos'?'':' <span style="opacity:.6">'+it.filter(i=>i.c===c).length+'</span>')+'</button>').join('');
+  it=it.filter(i=>court==='Todos'||i.c===court);
+ }
+ $('list').innerHTML=it.length?it.map(i=>card(i,tab!=='lei')).join(''):'<p class="empty">Nenhum resultado do '+court+' para este tema.</p>';
 }
 function drawInf(){
  $('iseg').innerHTML=Object.keys(inf).map(k=>'<button data-inf="'+k+'" aria-pressed="'+(k===infc)+'">'+k+'</button>').join('');
@@ -339,7 +346,7 @@ const toast=$('toast');let tt;
 function say(m){toast.textContent=m;toast.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('on'),2200)}
 function go(id){
  const t=laws.some(x=>x.id===id)?'lei':juris.some(x=>x.id===id)?'jur':'sum';
- if(t!==tab){tab=t;draw()}
+ if(t!==tab||court!=='Todos'){tab=t;court='Todos';draw()}
  const el=$(id);if(el){el.scrollIntoView({block:'center'});el.style.outline='2px solid var(--acc)';setTimeout(()=>el.style.outline='',1600)}
 }
 
@@ -348,6 +355,7 @@ document.addEventListener('click',e=>{
  if(t.dataset.go){e.preventDefault();go(t.dataset.go)}
  else if(t.dataset.view){e.preventDefault();view(t.dataset.view);history.replaceState(null,'',t.dataset.view==='inf'?'#informativos':location.pathname)}
  else if(t.dataset.tab){tab=t.dataset.tab;draw()}
+ else if(t.dataset.court){court=t.dataset.court;draw()}
  else if(t.dataset.inf){infc=t.dataset.inf;drawInf()}
  else if(t.hasAttribute('data-open')){$('side').classList.add('open');$('closeSide').style.display='inline-grid'}
  else if(t.dataset.copy!==undefined){navigator.clipboard.writeText(t.dataset.copy).then(()=>say('Copiado'),()=>say('Não foi possível copiar'))}
